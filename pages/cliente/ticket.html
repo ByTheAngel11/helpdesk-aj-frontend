@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Detalle de ticket — Helpdesk AJ</title>
+<link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages/dashboard.css"></head>
+<body data-role="CUSTOMER"><a href="#main" class="skip-link">Saltar al contenido</a>
+<div class="app-shell"><aside class="sidebar" id="sidebar" aria-label="Menú lateral"></aside>
+<div class="app-content"><header class="app-header" id="app-header"><span>Cargando sesión…</span></header>
+<main id="main" class="page-content">
+<div class="page-heading"><div><a class="small-muted" href="/pages/cliente/index.html">← Volver a mis tickets</a><h1>Detalle de solicitud</h1><p>Información y seguimiento de tu ticket.</p></div></div>
+<div class="grid-2"><section class="card"><div id="detail-message" class="notice" role="alert" hidden></div><div id="ticket-content"><p class="small-muted">Cargando ticket…</p></div>
+<form id="reopen-form" hidden><hr class="divider"><h3>Reabrir solicitud</h3><p class="small-muted">Puedes solicitar la reapertura durante los siete días posteriores a su resolución.</p>
+<div class="field"><label for="reason">Motivo de reapertura</label><textarea id="reason" name="reason" minlength="10" required maxlength="1000"></textarea></div><button class="button" type="submit">Solicitar reapertura</button></form></section>
+<aside class="card"><h2>Historial</h2><ol id="ticket-history" class="history-list"><li class="small-muted">Cargando historial…</li></ol></aside></div>
+</main></div></div>
+<button id="menu-toggle" class="button button--small menu-toggle" type="button" aria-label="Mostrar u ocultar menú">☰ Menú</button>
+<script type="module" src="/js/pages/ticket-detail.js"></script>
+</body></html>

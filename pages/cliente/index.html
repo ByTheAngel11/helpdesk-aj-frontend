@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Mis tickets — Helpdesk AJ</title>
+<link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages/dashboard.css"></head>
+<body data-role="CUSTOMER"><a href="#main" class="skip-link">Saltar al contenido</a>
+<div class="app-shell"><aside class="sidebar" id="sidebar" aria-label="Menú lateral"></aside>
+<div class="app-content"><header class="app-header" id="app-header"><span>Cargando sesión…</span></header>
+<main id="main" class="page-content">
+<section class="page-heading"><div><span class="eyebrow">TU ESPACIO DE SOPORTE</span><h1 id="greeting">Bienvenido</h1><p>Consulta tus solicitudes o registra una nueva.</p></div></section>
+<div class="stats-grid"><div class="stat-card"><span class="stat-number" id="ticket-count">—</span><span class="stat-label">Tickets registrados</span></div><div class="stat-card"><span class="stat-number">24/7</span><span class="stat-label">Consulta de estado en línea</span></div></div>
+<div class="grid-2"><section class="card"><div class="card-head"><div><h2>Mis solicitudes</h2><p>Historial de tickets registrados</p></div></div><div id="tickets-message" class="notice" role="alert" hidden></div><div id="ticket-list"><p class="small-muted">Cargando tickets…</p></div></section>
+<section class="card"><div class="card-head"><div><h2>Crear un ticket</h2><p>Describe brevemente tu solicitud de soporte</p></div></div>
+<form id="ticket-form"><div class="field"><label for="category">Categoría</label><select id="category" name="categoryId" required><option>Cargando categorías…</option></select></div>
+<div id="order-field" class="field" hidden><label for="order-id">ID de pedido relacionado</label><input id="order-id" name="orderId" type="text" placeholder="UUID de un pedido propio"><small class="hint">Este campo requiere un pedido de tu cuenta. La consulta de pedidos se integrará más adelante.</small></div>
+<div class="field"><label for="title">Título</label><input id="title" name="title" maxlength="200" minlength="5" required placeholder="Resumen del problema"></div>
+<div class="field"><label for="description">Descripción</label><textarea id="description" name="description" minlength="10" maxlength="5000" required placeholder="Cuéntanos qué sucede…"></textarea></div>
+<div id="create-message" class="notice" role="alert" hidden></div><button class="button button--full" type="submit">Crear ticket</button></form></section></div>
+</main></div></div>
+<button id="menu-toggle" class="button button--small menu-toggle" type="button" aria-label="Mostrar u ocultar menú">☰ Menú</button>
+<script type="module" src="/js/pages/customer.js"></script>
+</body></html>

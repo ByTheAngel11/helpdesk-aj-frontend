@@ -1,0 +1,98 @@
+import { getTickets, startTicket, resolveTicket, getTicket } from '../api/tickets.api.js';
+import { getAgents, changeAvailability, dispatch } from '../api/agents.api.js';
+import { requireSession } from '../utils/session.js';
+import { renderLayout } from '../components/layout.js';
+import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
+import { priorities, statuses } from '../utils/roles.js';
+
+const isAdmin = document.body.dataset.role === 'ADMIN';
+const user = await requireSession(isAdmin ? ['ADMIN'] : ['AGENT']);
+if (user) {
+  renderLayout(user, isAdmin ? 'Supervisión' : 'Bandeja de tickets');
+  document.querySelector('#greeting').textContent = isAdmin ? 'Centro de supervisión' : `Hola, ${user.name.split(' ')[0]}`;
+  const rows = document.querySelector('#staff-tickets');
+  const select = document.querySelector('#ticket-select');
+  const message = document.querySelector('#staff-message');
+  const availability = document.querySelector('#availability');
+  let tickets = [];
+
+  async function reloadTickets() {
+    try {
+      const response = await getTickets();
+      tickets = response.tickets || [];
+      rows.replaceChildren();
+      select.replaceChildren(el('option', { text: 'Selecciona un ticket', attrs: { value: '' } }));
+      document.querySelector('#total-tickets').textContent = String(tickets.length);
+      document.querySelector('#open-tickets').textContent = String(tickets.filter((t) => t.status !== 'RESOLVED').length);
+      if (tickets.length === 0) { rows.append(el('p', { className: 'empty-state', text: 'No hay tickets registrados.' })); }
+      for (const ticket of tickets) {
+        const option = el('option', { text: `${ticket.code} — ${ticket.title}`, attrs: { value: ticket.id } });
+        select.append(option);
+        const line = el('button', { className: 'ticket-row ticket-row--button', attrs: { type: 'button' } },
+          el('div', { className: 'ticket-row__main' },
+            el('span', { className: 'ticket-code', text: ticket.code }), el('strong', { text: ticket.title }),
+            el('span', { className: 'small-muted', text: formatDate(ticket.createdAt) })),
+          el('div', { className: 'ticket-row__meta' },
+            el('span', { className: `pill pill--${ticket.status.toLowerCase()}`, text: statuses[ticket.status] }),
+            el('span', { className: 'small-muted', text: priorities[ticket.priority] })));
+        line.addEventListener('click', () => { select.value = ticket.id; select.dispatchEvent(new Event('change')); });
+        rows.append(line);
+      }
+    } catch (error) { showMessage(message, error.message, true); }
+  }
+  select.addEventListener('change', async () => {
+    const detail = document.querySelector('#selected-ticket');
+    if (!select.value) { detail.textContent = 'Selecciona un ticket para consultar sus datos.'; return; }
+    try {
+      const { ticket } = await getTicket(select.value);
+      detail.replaceChildren(el('strong', { text: ticket.title }),
+        el('p', { text: ticket.description || 'Sin descripción' }),
+        el('p', { className: 'small-muted', text: `Estado: ${statuses[ticket.status]} · Agente: ${ticket.assignedAgentId || 'Sin asignar'}` }));
+      const canChange = ticket.assignedAgentId === user.id;
+      document.querySelector('#start-button').disabled = !canChange || ticket.status !== 'OPEN';
+      document.querySelector('#resolve-button').disabled = !canChange || ticket.status !== 'IN_PROGRESS';
+    } catch (error) { showMessage(message, error.message, true); }
+  });
+
+  async function withTicketAction(action) {
+    if (!select.value) { showMessage(message, 'Selecciona un ticket.', true); return; }
+    try {
+      await action(select.value);
+      showMessage(message, 'Operación realizada correctamente.');
+      await reloadTickets();
+    } catch (error) { showMessage(message, error.message, true); }
+  }
+  document.querySelector('#start-button').addEventListener('click', () => withTicketAction(startTicket));
+  document.querySelector('#resolve-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const resolutionText = event.currentTarget.elements.resolutionText.value.trim();
+    if (!resolutionText) { showMessage(message, 'Escribe la solución.', true); return; }
+    await withTicketAction((id) => resolveTicket(id, resolutionText));
+    event.currentTarget.reset();
+  });
+  if (!isAdmin) {
+    document.querySelector('#availability-form').hidden = false;
+    document.querySelector('#availability-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try { await changeAvailability(availability.value); showMessage(message, 'Disponibilidad actualizada.'); await reloadTickets(); }
+      catch (error) { showMessage(message, error.message, true); }
+    });
+  } else {
+    document.querySelector('#dispatch-button').hidden = false;
+    document.querySelector('#dispatch-button').addEventListener('click', async () => {
+      try { const result = await dispatch(); showMessage(message, `Cola procesada. Asignaciones: ${result.assigned?.length ?? 0}.`); await reloadTickets(); }
+      catch (error) { showMessage(message, error.message, true); }
+    });
+    try {
+      const { agents } = await getAgents();
+      const target = document.querySelector('#agents-list');
+      target.replaceChildren();
+      for (const agent of agents || []) {
+        target.append(el('div', { className: 'agent-row' },
+          el('strong', { text: agent.name }),
+          el('span', { className: 'small-muted', text: `${agent.availability} · ${agent.activeTickets}/${agent.capacity} tickets` })));
+      }
+    } catch (error) { showMessage(message, error.message, true); }
+  }
+  await reloadTickets();
+}

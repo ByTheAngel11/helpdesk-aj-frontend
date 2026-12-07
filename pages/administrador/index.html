@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Supervisión — Helpdesk AJ</title>
+<link rel="stylesheet" href="/css/global.css"><link rel="stylesheet" href="/css/components.css"><link rel="stylesheet" href="/css/pages/dashboard.css"></head>
+<body data-role="ADMIN"><a href="#main" class="skip-link">Saltar al contenido</a>
+<div class="app-shell"><aside class="sidebar" id="sidebar" aria-label="Menú lateral"></aside>
+<div class="app-content"><header class="app-header" id="app-header"><span>Cargando sesión…</span></header>
+<main id="main" class="page-content">
+<section class="page-heading"><div><span class="eyebrow">GESTIÓN DE ATENCIÓN</span><h1 id="greeting">Bandeja de trabajo</h1><p>Consulta las solicitudes de soporte y su estado actual.</p></div><button id="dispatch-button" class="button" type="button" hidden>Procesar cola</button></section>
+<div class="stats-grid"><div class="stat-card"><span class="stat-number" id="total-tickets">—</span><span class="stat-label">Tickets visibles</span></div><div class="stat-card"><span class="stat-number" id="open-tickets">—</span><span class="stat-label">En espera o en progreso</span></div></div>
+<div id="staff-message" class="notice" role="alert" hidden></div>
+<div class="grid-2"><section class="card"><div class="card-head"><div><h2>Solicitudes</h2><p>Selecciona un ticket para revisar su información</p></div></div><div id="staff-tickets"><p class="small-muted">Cargando tickets…</p></div></section>
+<section class="card"><h2>Detalle y atención</h2>
+<div class="field"><label for="ticket-select">Ticket</label><select id="ticket-select"><option value="">Selecciona un ticket</option></select></div>
+<div id="selected-ticket" class="small-muted">Selecciona un ticket para consultar sus datos.</div>
+<div class="action-gap"><button id="start-button" class="button button--ghost" type="button" disabled>Iniciar atención</button></div>
+<form id="resolve-form"><div class="field"><label for="resolution-text">Solución proporcionada</label><textarea id="resolution-text" name="resolutionText" required minlength="5" placeholder="Describe cómo se resolvió la solicitud…"></textarea></div><button id="resolve-button" class="button" type="submit" disabled>Resolver ticket</button></form>
+<hr class="divider">
+<form id="availability-form" hidden><h3>Mi disponibilidad</h3><div class="field"><label for="availability">Estado</label><select id="availability"><option value="AVAILABLE">Disponible</option><option value="BUSY">Ocupado</option><option value="OFFLINE">Desconectado</option></select></div><button type="submit" class="button button--ghost">Actualizar disponibilidad</button></form>
+<div id="agents-list"></div></section></div>
+</main></div></div>
+<button id="menu-toggle" class="button button--small menu-toggle" type="button" aria-label="Mostrar u ocultar menú">☰ Menú</button>
+<script type="module" src="/js/pages/staff.js"></script>
+</body></html>
