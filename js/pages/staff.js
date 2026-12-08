@@ -55,20 +55,46 @@ if (user) {
   });
 
   async function withTicketAction(action) {
-    if (!select.value) { showMessage(message, 'Selecciona un ticket.', true); return; }
+    if (!select.value) {
+      showMessage(message, 'Selecciona un ticket.', true);
+      return false;
+    }
+
     try {
       await action(select.value);
       showMessage(message, 'Operación realizada correctamente.');
       await reloadTickets();
-    } catch (error) { showMessage(message, error.message, true); }
+
+      return true;
+    } catch (error) {
+      showMessage(message, error.message, true);
+
+      return false;
+    }
   }
   document.querySelector('#start-button').addEventListener('click', () => withTicketAction(startTicket));
   document.querySelector('#resolve-form').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const resolutionText = event.currentTarget.elements.resolutionText.value.trim();
-    if (!resolutionText) { showMessage(message, 'Escribe la solución.', true); return; }
-    await withTicketAction((id) => resolveTicket(id, resolutionText));
-    event.currentTarget.reset();
+
+    const form = event.currentTarget;
+    const resolutionText = form.elements.resolutionText.value.trim();
+
+    if (resolutionText.length < 10 || resolutionText.length > 5000) {
+      showMessage(
+        message,
+        'La solución debe contener entre 10 y 5000 caracteres.',
+        true
+      );
+      return;
+    }
+
+    const success = await withTicketAction(
+      (id) => resolveTicket(id, resolutionText)
+    );
+
+    if (success) {
+      form.reset();
+    }
   });
   if (!isAdmin) {
     document.querySelector('#availability-form').hidden = false;

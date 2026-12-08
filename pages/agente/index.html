@@ -14,7 +14,14 @@
 <div class="field"><label for="ticket-select">Ticket</label><select id="ticket-select"><option value="">Selecciona un ticket</option></select></div>
 <div id="selected-ticket" class="small-muted">Selecciona un ticket para consultar sus datos.</div>
 <div class="action-gap"><button id="start-button" class="button button--ghost" type="button" disabled>Iniciar atención</button></div>
-<form id="resolve-form"><div class="field"><label for="resolution-text">Solución proporcionada</label><textarea id="resolution-text" name="resolutionText" required minlength="5" placeholder="Describe cómo se resolvió la solicitud…"></textarea></div><button id="resolve-button" class="button" type="submit" disabled>Resolver ticket</button></form>
+<form id="resolve-form"><div class="field"><label for="resolution-text">Solución proporcionada</label><textarea
+  id="resolution-text"
+  name="resolutionText"
+  required
+  minlength="10"
+  maxlength="5000"
+  placeholder="Describe cómo se resolvió la solicitud…"
+></textarea></div><button id="resolve-button" class="button" type="submit" disabled>Resolver ticket</button></form>
 <hr class="divider">
 <form id="availability-form" hidden><h3>Mi disponibilidad</h3><div class="field"><label for="availability">Estado</label><select id="availability"><option value="AVAILABLE">Disponible</option><option value="BUSY">Ocupado</option><option value="OFFLINE">Desconectado</option></select></div><button type="submit" class="button button--ghost">Actualizar disponibilidad</button></form>
 <div id="agents-list"></div></section></div>
