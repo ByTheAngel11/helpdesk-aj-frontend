@@ -3,7 +3,18 @@ import { endSession } from '../utils/session.js';
 import { roleLabels } from '../utils/roles.js';
 
 const menu = {
-  CUSTOMER: [{ title: 'Mis tickets', href: '/pages/cliente/index.html', icon: '◫' }],
+  CUSTOMER: [
+  {
+    title: 'Mis tickets',
+    href: '/pages/cliente/index.html',
+    icon: '◫'
+  },
+  {
+    title: 'Chat de soporte',
+    href: '/pages/cliente/chat.html',
+    icon: '◉'
+  }
+],
   AGENT: [{ title: 'Bandeja de tickets', href: '/pages/agente/index.html', icon: '▤' }],
   ADMIN: [{ title: 'Supervisión', href: '/pages/administrador/index.html', icon: '▦' }]
 };
