@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Conversaciones — Helpdesk AJ</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/chat.css">
+</head>
+
+<body data-role="AGENT">
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside
+      class="sidebar"
+      id="sidebar"
+      aria-label="Menú lateral"
+    ></aside>
+
+    <div class="app-content">
+      <header class="app-header" id="app-header"></header>
+
+      <main id="main" class="page-content">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">CENTRO DE ATENCIÓN</span>
+            <h1>Conversaciones</h1>
+            <p>Consulta y atiende las solicitudes de los clientes.</p>
+          </div>
+        </section>
+
+        <div id="chat-notice" class="notice" role="alert" hidden></div>
+
+        <div class="chat-layout">
+          <aside class="card chat-sidebar">
+            <h2>Conversaciones</h2>
+
+            <button
+              id="refresh-conversations"
+              class="button button--ghost button--full"
+              type="button"
+            >
+              Actualizar conversaciones
+            </button>
+
+            <div id="conversation-list" class="conversation-list">
+              <p class="small-muted">Cargando conversaciones…</p>
+            </div>
+          </aside>
+
+          <section class="card chat-panel">
+            <header class="chat-header">
+              <h2 id="chat-title">Atención al cliente</h2>
+              <p id="chat-status" class="small-muted">
+                Selecciona una conversación
+              </p>
+              <p id="chat-ticket" class="small-muted"></p>
+            </header>
+
+            <div
+              id="chat-messages"
+              class="chat-messages"
+              role="log"
+              aria-label="Historial de mensajes"
+              aria-live="polite"
+            >
+              <p class="empty-state">
+                Selecciona una conversación para consultar su historial.
+              </p>
+            </div>
+
+            <form id="message-form" class="message-form" hidden>
+              <input
+                id="message-input"
+                name="message"
+                aria-label="Mensaje"
+                placeholder="Escribe una respuesta…"
+                maxlength="5000"
+                autocomplete="off"
+                required
+              >
+
+              <button class="button" type="submit">
+                Enviar
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button
+    id="menu-toggle"
+    class="button button--small menu-toggle"
+    type="button"
+    aria-label="Mostrar u ocultar menú"
+  >
+    ☰ Menú
+  </button>
+
+  <script type="module" src="/js/pages/staff-chat.js"></script>
+</body>
+</html>

@@ -1,17 +1,55 @@
 import { el } from '../utils/dom.js';
 import { endSession } from '../utils/session.js';
 import { roleLabels } from '../utils/roles.js';
+import {
+  connectSocket,
+  disconnectSocket
+} from '../socket/socket-client.js';  
 
 const menu = {
-  CUSTOMER: [{ title: 'Mis tickets', href: '/pages/cliente/index.html', icon: '◫' }],
-  AGENT: [{ title: 'Bandeja de tickets', href: '/pages/agente/index.html', icon: '▤' }],
-  ADMIN: [{ title: 'Supervisión', href: '/pages/administrador/index.html', icon: '▦' }]
+  CUSTOMER: [
+  {
+    title: 'Mis tickets',
+    href: '/pages/cliente/index.html',
+    icon: '◫'
+  },
+  {
+    title: 'Chat de soporte',
+    href: '/pages/cliente/chat.html',
+    icon: '◉'
+  }
+],
+  AGENT: [
+  {
+    title: 'Bandeja de tickets',
+    href: '/pages/agente/index.html',
+    icon: '▤'
+  },
+  {
+    title: 'Conversaciones',
+    href: '/pages/agente/chat.html',
+    icon: '◉'
+  }
+],
+ADMIN: [
+  {
+    title: 'Supervisión',
+    href: '/pages/administrador/index.html',
+    icon: '▦'
+  },
+  {
+    title: 'Conversaciones',
+    href: '/pages/administrador/chat.html',
+    icon: '◉'
+  }
+]
 };
 
 export function renderLayout(user, activeLabel) {
   const sidebar = document.querySelector('#sidebar');
   const header = document.querySelector('#app-header');
   if (!sidebar || !header) { return; }
+  connectSocket();
   sidebar.replaceChildren();
   const brand = el('a', { className: 'brand brand--sidebar', attrs: { href: '/' } },
     el('span', { className: 'brand__mark', text: 'AJ' }),
@@ -38,7 +76,10 @@ export function renderLayout(user, activeLabel) {
       el('button', { className: 'button button--ghost button--small', text: 'Cerrar sesión', attrs: { type: 'button' } })
     )
   );
-  header.querySelector('button').addEventListener('click', endSession);
+  header.querySelector('button').addEventListener('click', () => {
+    disconnectSocket();
+    return endSession();
+  });
   document.querySelector('#menu-toggle')?.addEventListener('click', () => {
     document.body.classList.toggle('sidebar-open');
   });

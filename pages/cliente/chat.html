@@ -1,0 +1,153 @@
+
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Chat de soporte — Helpdesk AJ</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/chat.css">
+</head>
+
+<body data-role="CUSTOMER">
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside
+      class="sidebar"
+      id="sidebar"
+      aria-label="Menú lateral"
+    ></aside>
+
+    <div class="app-content">
+      <header class="app-header" id="app-header"></header>
+
+      <main id="main" class="page-content">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">CENTRO DE SOPORTE</span>
+            <h1>Chat de soporte</h1>
+            <p>Conversa con nuestro asistente o solicita atención humana.</p>
+          </div>
+        </section>
+
+        <div id="chat-notice" class="notice" role="alert" hidden></div>
+
+        <div class="chat-layout">
+          <aside class="card chat-sidebar">
+            <h2>Conversaciones</h2>
+
+            <button
+              id="new-conversation"
+              class="button button--full"
+              type="button"
+            >
+              Nueva conversación
+            </button>
+
+            <div id="conversation-list" class="conversation-list">
+              <p class="small-muted">Cargando conversaciones…</p>
+            </div>
+          </aside>
+
+          <section class="card chat-panel">
+            <header class="chat-header">
+              <div>
+                <h2 id="chat-title">Asistente de soporte</h2>
+                <p id="chat-status" class="small-muted">
+                  Selecciona una conversación
+                </p>
+              </div>
+            </header>
+
+            <div
+              id="chat-messages"
+              class="chat-messages"
+              role="log"
+              aria-label="Historial de mensajes"
+              aria-live="polite"
+            >
+              <p class="empty-state">
+                Inicia una conversación para recibir atención.
+              </p>
+            </div>
+
+            <div id="bot-options" class="bot-options" hidden></div>
+
+            <form id="escalation-form" class="escalation-form" hidden>
+              <h3>Solicitar atención humana</h3>
+
+              <div class="field">
+                <label for="category">Categoría</label>
+                <select id="category" name="categoryId" required></select>
+              </div>
+
+              <div id="order-field" class="field" hidden>
+                <label for="order-id">ID del pedido</label>
+                <input id="order-id" name="orderId" type="text">
+              </div>
+
+              <div class="field">
+                <label for="ticket-title">Título</label>
+                <input
+                  id="ticket-title"
+                  name="title"
+                  minlength="5"
+                  maxlength="200"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="description">Descripción</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  minlength="10"
+                  maxlength="5000"
+                  required
+                ></textarea>
+              </div>
+
+              <button class="button" type="submit">
+                Solicitar agente
+              </button>
+            </form>
+
+            <form id="message-form" class="message-form" hidden>
+              <input
+                id="message-input"
+                name="message"
+                aria-label="Mensaje"
+                placeholder="Escribe un mensaje…"
+                maxlength="1000"
+                autocomplete="off"
+                required
+              >
+
+              <button class="button" type="submit">
+                Enviar
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button
+    id="menu-toggle"
+    class="button button--small menu-toggle"
+    type="button"
+    aria-label="Mostrar u ocultar menú"
+  >
+    ☰ Menú
+  </button>
+
+  <script type="module" src="/js/pages/customer-chat.js"></script>
+</body>
+</html>
