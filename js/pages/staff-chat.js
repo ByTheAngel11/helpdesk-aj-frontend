@@ -2,14 +2,14 @@
 import {
   getConversations,
   getConversation,
-  getMessages,
-  sendMessage
+  getMessages
 } from '../api/conversations.api.js';
 
 import { getTicket } from '../api/tickets.api.js';
 import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
+import { ChatRealtime } from '../socket/chat-realtime.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -45,6 +45,15 @@ class StaffChat {
 
     this.messageForm = document.querySelector('#message-form');
     this.messageInput = document.querySelector('#message-input');
+
+    this.realtime = new ChatRealtime(
+    (messages) => this.renderHistory(messages),
+    (error) => showMessage(
+        this.notice,
+        error.message,
+        true
+    )
+    );
   }
 
   async init() {
@@ -186,6 +195,7 @@ class StaffChat {
 
     this.conversation = conversation;
     this.ticket = response?.ticket ?? null;
+    await this.realtime.open(conversation.id);
 
     this.messageForm.reset();
 
@@ -205,34 +215,24 @@ class StaffChat {
     let afterId;
 
     do {
-      const response = await getMessages(
+        const response = await getMessages(
         this.conversation.id,
         100,
         afterId
-      );
+        );
 
-      messages.push(...response.messages);
-      afterId = response.nextAfterId;
+        messages.push(...response.messages);
+        afterId = response.nextAfterId;
     } while (afterId);
 
-    this.messages.replaceChildren();
-
-    for (const message of messages) {
-      this.renderMessage(message);
+    if (
+        this.realtime.conversationId === this.conversation.id
+    ) {
+        this.realtime.addMessages(messages);
+    } else {
+        this.renderHistory(messages);
     }
-
-    if (!messages.length) {
-      this.messages.append(
-        el('p', {
-          className: 'empty-state',
-          text: 'Todavía no hay mensajes.'
-        })
-      );
     }
-
-    this.messages.scrollTop =
-      this.messages.scrollHeight;
-  }
 
   renderMessage(message) {
     const isOwnMessage =
@@ -309,34 +309,49 @@ class StaffChat {
 
   async submitMessage() {
     if (!this.canSendMessage()) {
-      throw new Error(
+        throw new Error(
         'No tienes permiso para responder esta conversación.'
-      );
+        );
     }
 
     const body = this.messageInput.value.trim();
 
     if (!body) {
-      return;
+        return;
     }
 
     if (body.length > 5000) {
-      throw new Error(
+        throw new Error(
         'El mensaje no debe superar los 5000 caracteres.'
-      );
+        );
     }
 
-    await sendMessage(
-      this.conversation.id,
-      body,
-      crypto.randomUUID()
-    );
+    await this.realtime.send(body);
 
     this.messageForm.reset();
 
-    await this.loadMessages();
     await this.loadConversations();
-  }
+    }
+
+  renderHistory(messages) {
+    this.messages.replaceChildren();
+
+    for (const message of messages) {
+        this.renderMessage(message);
+    }
+
+    if (!messages.length) {
+        this.messages.append(
+        el('p', {
+            className: 'empty-state',
+            text: 'Todavía no hay mensajes.'
+        })
+        );
+    }
+
+    this.messages.scrollTop =
+        this.messages.scrollHeight;
+    }
 }
 
 const role = document.body.dataset.role;

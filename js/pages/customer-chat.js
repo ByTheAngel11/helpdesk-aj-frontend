@@ -11,7 +11,6 @@ import {
   getConversations,
   getConversation,
   getMessages,
-  sendMessage,
   escalateConversation
 } from '../api/conversations.api.js';
 
@@ -19,6 +18,7 @@ import { getCategories } from '../api/tickets.api.js';
 import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
+import { ChatRealtime } from '../socket/chat-realtime.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -56,6 +56,15 @@ class CustomerChat {
     this.categorySelect = document.querySelector('#category');
     this.orderField = document.querySelector('#order-field');
     this.orderInput = document.querySelector('#order-id');
+
+    this.realtime = new ChatRealtime(
+    (messages) => this.renderHistory(messages),
+    (error) => showMessage(
+        this.notice,
+        error.message,
+        true
+    )
+    );
   }
 
   async init() {
@@ -196,6 +205,7 @@ class CustomerChat {
   window.history.replaceState(null, '', url);
 
   this.hideControls();
+  await this.realtime.open(this.conversation.id);
 
   this.title.textContent = 'Asistente de soporte';
   this.status.textContent = 'Atención automatizada';
@@ -220,6 +230,7 @@ class CustomerChat {
     window.history.replaceState(null, '', url);
 
     this.hideControls();
+    await this.realtime.open(this.conversation.id);
 
     await this.loadConversations();
     await this.loadMessages();
@@ -234,38 +245,28 @@ class CustomerChat {
   }
 
   async loadMessages() {
-    const messages = [];
-    let afterId;
+  const messages = [];
+  let afterId;
 
-    do {
-      const response = await getMessages(
-        this.conversation.id,
-        100,
-        afterId
-      );
+  do {
+    const response = await getMessages(
+      this.conversation.id,
+      100,
+      afterId
+    );
 
-      messages.push(...response.messages);
-      afterId = response.nextAfterId;
-    } while (afterId);
+    messages.push(...response.messages);
+    afterId = response.nextAfterId;
+  } while (afterId);
 
-    this.messages.replaceChildren();
-
-    for (const message of messages) {
-      this.renderMessage(message);
-    }
-
-    if (!messages.length) {
-      this.messages.append(
-        el('p', {
-          className: 'empty-state',
-          text: 'Selecciona una opción para comenzar.'
-        })
-      );
-    }
-
-    this.messages.scrollTop =
-      this.messages.scrollHeight;
+  if (
+    this.realtime.conversationId === this.conversation.id
+  ) {
+    this.realtime.addMessages(messages);
+  } else {
+    this.renderHistory(messages);
   }
+}
 
   renderMessage(message) {
     const senderType = message.senderType.toLowerCase();
@@ -463,32 +464,26 @@ if (!hasAgentOption) {
   }
 
   async submitMessage() {
-    if (!this.conversation) {
-      return;
-    }
-
-    const text = this.messageInput.value.trim();
-
-    if (!text) {
-      return;
-    }
-
-    if (this.conversation.attentionState === 'BOT') {
-      await this.submitBotInput({ text });
-    } else if (
-      this.conversation.attentionState === 'HUMAN'
-    ) {
-      await sendMessage(
-        this.conversation.id,
-        text,
-        crypto.randomUUID()
-      );
-
-      await this.loadMessages();
-    }
-
-    this.messageForm.reset();
+  if (!this.conversation) {
+    return;
   }
+
+  const text = this.messageInput.value.trim();
+
+  if (!text) {
+    return;
+  }
+
+  if (this.conversation.attentionState === 'BOT') {
+    await this.submitBotInput({ text });
+  } else if (
+    this.conversation.attentionState === 'HUMAN'
+  ) {
+    await this.realtime.send(text);
+  }
+
+  this.messageForm.reset();
+}
 
   async showEscalationForm() {
     const { categories } = await getCategories();
@@ -596,6 +591,26 @@ if (!hasAgentOption) {
     await this.loadConversations();
     await this.updateConversationState();
   }
+
+    renderHistory(messages) {
+    this.messages.replaceChildren();
+
+    for (const message of messages) {
+        this.renderMessage(message);
+    }
+
+    if (!messages.length) {
+        this.messages.append(
+        el('p', {
+            className: 'empty-state',
+            text: 'Selecciona una opción para comenzar.'
+        })
+        );
+    }
+
+    this.messages.scrollTop =
+        this.messages.scrollHeight;
+    }
 }
 
 const user = await requireSession(['CUSTOMER']);
