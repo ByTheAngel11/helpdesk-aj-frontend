@@ -1,55 +1,113 @@
+
 # Helpdesk AJ — Frontend
 
-Interfaz inicial de Helpdesk AJ, desarrollada en HTML5, CSS3 y JavaScript ES Modules, sin frameworks.
+Interfaz web de una plataforma de soporte al cliente y gestión de tickets.
 
-## Ejecutar en Windows
+## Tecnologías
 
-1. Tener el backend iniciado en `http://localhost:3000` (`npm run dev` en el repositorio backend).
-2. En este repositorio ejecutar `npm run dev`.
-3. Abrir `http://localhost:5500`.
+- HTML5.
+- CSS3.
+- JavaScript ES Modules.
+- Fetch API.
+- Node.js para el servidor local.
 
-No requiere `npm install` para ejecutar: utiliza exclusivamente Node.js integrado. También puede abrirse con VS Code Live Server, **siempre en el puerto 5500**.
+No utiliza frameworks ni dependencias externas para su ejecución local.
 
-**No** abrir `index.html` con `file://`: las llamadas `fetch` con cookies requieren un servidor HTTP.
+## Requisitos
 
-## Backend compatible
+- Node.js 22 o superior.
+- Git.
+- Backend de Helpdesk AJ en ejecución.
 
-Conectado al repositorio `ByTheAngel11/helpdesk-aj-backend`:
+## Instalación
 
-- `POST /api/auth/login`, `POST /api/auth/register`, `GET /api/auth/me`, `POST /api/auth/logout`.
-- `GET /api/tickets`, `GET /api/tickets/:id`, `GET /api/tickets/categories`, `POST /api/tickets`.
-- `PATCH /api/tickets/:id/start`, `/resolve` y `/reopen`, `GET /api/tickets/:id/history`.
-- `GET /api/agents`, `PATCH /api/agents/me/availability`, `POST /api/agents/dispatch`.
+```bash
+git clone https://github.com/ByTheAngel11/helpdesk-aj-frontend.git
+cd helpdesk-aj-frontend
+```
 
-El backend debe permitir el origen `http://localhost:5500` mediante `FRONTEND_URL` y `credentials: true`.
+## Ejecución
 
-## Alcance de esta entrega
+Iniciar el backend en http://localhost:3000.
 
-- Página de inicio de demostración.
-- Login, registro, recuperación de sesión por rol y logout.
-- Panel de cliente: listar, crear, ver detalle y solicitar reapertura de tickets.
-- Panel de agente: bandeja, disponibilidad, iniciar atención y resolver tickets propios.
-- Panel administrativo: supervisión de tickets/agentes y procesamiento de cola.
-- Diseño adaptable, componentes reutilizables y cliente HTTP común.
+Ejecutar:
 
-**Pendiente:** API del catálogo y pedidos, bot, Chat Web, Socket.IO autenticado, adjuntos, SLA completo y notificaciones. No se simulan estas funcionalidades.
+```bash
+npm run dev
+```
 
-## Seguridad
+Abrir http://localhost:5500.
 
-- Cookies de sesión `HttpOnly` gestionadas por el backend (`credentials: 'include'`).
-- No se guardan contraseñas ni tokens en localStorage o sessionStorage.
-- Se usa `textContent` para mostrar datos procedentes de usuarios.
-- La navegación por rol complementa, pero no sustituye, el control de permisos del servidor.
-- Para un despliegue público, agregar la protección CSRF/Origin acordada en el backend antes de exponer formularios autenticados.
+No abrir index.html directamente mediante file://.
+
+## Funcionalidades disponibles
+
+### Cliente
+
+- Registro e inicio de sesión.
+- Creación de tickets.
+- Consulta de tickets e historial.
+- Reapertura de solicitudes.
+
+### Agente
+
+- Bandeja de tickets.
+- Cambio de disponibilidad.
+- Inicio de atención.
+- Resolución de tickets asignados.
+
+### Administrador
+
+- Supervisión de tickets y agentes.
+- Cambio de disponibilidad propia.
+- Procesamiento de la cola de asignación.
+- Atención de tickets propios.
+- Actualización del listado de agentes.
 
 ## Organización
 
-- `pages/`: pantallas agrupadas por rol.
-- `css/`: estilos globales y particulares.
-- `js/api/`: llamadas REST centralizadas.
-- `js/components/`: elementos de interfaz reutilizables.
-- `js/pages/`: lógica de las páginas.
-- `js/utils/`: sesión, roles y utilidades.
-- `js/socket/`: reservado para el adaptador Socket.IO futuro.
+- pages/: pantallas agrupadas por rol.
+- css/: estilos globales y particulares.
+- js/api/: comunicación con el backend.
+- js/components/: componentes reutilizables.
+- js/pages/: lógica de las páginas.
+- js/utils/: utilidades y manejo de sesión.
+- js/socket/: reservado para la integración Socket.IO.
 
-En `js/api/api-client.js` se configura `API_BASE_URL` para el backend local.
+## Configuración
+
+El backend utiliza el puerto 3000 y el frontend el puerto 5500.
+
+La dirección del backend se configura en js/api/api-client.js.
+
+## Seguridad
+
+- Cookies de sesión HttpOnly gestionadas por el backend.
+- Peticiones HTTP con credenciales.
+- Navegación según el rol del usuario.
+- Los permisos se validan en el servidor.
+
+## Pruebas manuales
+
+Durante la etapa de consolidación se comprobó:
+
+- Resolución de tickets desde el panel administrativo.
+- Validación de soluciones entre 10 y 5000 caracteres.
+- Disponibilidad de agentes y administradores.
+- Actualización del listado administrativo de agentes.
+- Procesamiento de la cola de asignación.
+
+## Funcionalidades pendientes
+
+- Chat Web y bot conversacional.
+- Integración Socket.IO.
+- Atención de invitados.
+- Consulta de pedidos.
+- Interfaces de administración restantes.
+- Notificaciones.
+- Archivos adjuntos.
+- Visualización de SLA.
+
+## Backend
+
+https://github.com/ByTheAngel11/helpdesk-aj-backend
