@@ -12,3 +12,12 @@ export const reopenTicket = (id, reason) => apiRequest(`/api/tickets/${encodeURI
   method: 'PATCH', body: JSON.stringify({ reason })
 });
 export const getTicketHistory = (id) => apiRequest(`/api/tickets/${encodeURIComponent(id)}/history`);
+
+export const assignTicket = (id, toAgentId, reason) =>
+  apiRequest(`/api/tickets/${encodeURIComponent(id)}/assign`, {
+    method: 'POST',
+    body: JSON.stringify({
+      toAgentId,
+      ...(reason ? { reason } : {})
+    })
+  });

@@ -35,6 +35,33 @@
     Resolver ticket
   </button>
 </form><hr class="divider">
+<form id="assignment-form" hidden>
+  <h3>Asignación de ticket</h3>
+
+  <div class="field">
+    <label for="target-agent">Agente responsable</label>
+    <select id="target-agent" name="toAgentId" required>
+      <option value="">Selecciona un agente</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="assignment-reason">Motivo</label>
+    <textarea
+      id="assignment-reason"
+      name="reason"
+      minlength="5"
+      maxlength="1000"
+      placeholder="Motivo de la asignación o reasignación"
+    ></textarea>
+  </div>
+
+  <button class="button button--full" type="submit">
+    Asignar ticket
+  </button>
+</form>
+
+<hr class="divider">
 <form id="availability-form" hidden><h3>Mi disponibilidad</h3><div class="field"><label for="availability">Estado</label><select id="availability"><option value="AVAILABLE">Disponible</option><option value="BUSY">Ocupado</option><option value="OFFLINE">Desconectado</option></select></div><button type="submit" class="button button--ghost">Actualizar disponibilidad</button></form>
 <div id="agents-list"></div></section></div>
 </main></div></div>

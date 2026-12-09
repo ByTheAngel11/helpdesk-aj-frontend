@@ -1,4 +1,10 @@
-import { getTickets, startTicket, resolveTicket, getTicket } from '../api/tickets.api.js';
+import {
+  getTickets,
+  startTicket,
+  resolveTicket,
+  getTicket,
+  assignTicket
+} from '../api/tickets.api.js';
 import { getAgents, changeAvailability, dispatch } from '../api/agents.api.js';
 import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
@@ -15,6 +21,11 @@ if (user) {
   const message = document.querySelector('#staff-message');
   const availability = document.querySelector('#availability');
   let tickets = [];
+  let selectedTicket = null;
+
+  const assignmentForm = document.querySelector('#assignment-form');
+  const targetAgent = document.querySelector('#target-agent');
+  const assignmentReason = document.querySelector('#assignment-reason');
 
   async function reloadTickets() {
     try {
@@ -43,8 +54,17 @@ if (user) {
   select.addEventListener('change', async () => {
     const detail = document.querySelector('#selected-ticket');
     if (!select.value) { detail.textContent = 'Selecciona un ticket para consultar sus datos.'; return; }
+    selectedTicket = null;
+
+    if (assignmentForm) {
+      assignmentForm.hidden = true;
+    }
     try {
       const { ticket } = await getTicket(select.value);
+
+      selectedTicket = ticket;
+
+      await loadAssignmentAgents(ticket);
       detail.replaceChildren(el('strong', { text: ticket.title }),
         el('p', { text: ticket.description || 'Sin descripción' }),
         el('p', { className: 'small-muted', text: `Estado: ${statuses[ticket.status]} · Agente: ${ticket.assignedAgentId || 'Sin asignar'}` }));
@@ -161,6 +181,97 @@ if (user) {
         showMessage(message, error.message, true);
       }
     });
+
+      assignmentForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!selectedTicket || !targetAgent.value) {
+      showMessage(message, 'Selecciona un ticket y un agente.', true);
+      return;
+    }
+
+    const reason = assignmentReason.value.trim();
+
+    if (selectedTicket.assignedAgentId && reason.length < 5) {
+      showMessage(
+        message,
+        'Debes indicar un motivo para la reasignación.',
+        true
+      );
+      return;
+    }
+
+    const button = assignmentForm.querySelector('[type=submit]');
+
+    setBusy(button, true);
+
+    try {
+      await assignTicket(
+        selectedTicket.id,
+        targetAgent.value,
+        reason
+      );
+
+      showMessage(message, 'Ticket asignado correctamente.');
+
+      selectedTicket = null;
+      assignmentForm.hidden = true;
+
+      await reloadTickets();
+      await reloadAgents();
+    } catch (error) {
+      showMessage(message, error.message, true);
+    } finally {
+      setBusy(button, false);
+    }
+  });
+  }
+
+    async function loadAssignmentAgents(ticket) {
+    if (!isAdmin || !assignmentForm) {
+      return;
+    }
+
+    assignmentForm.hidden = true;
+
+    if (!ticket || ticket.status === 'RESOLVED') {
+      return;
+    }
+
+    const { agents } = await getAgents();
+
+    const availableAgents = agents.filter((agent) =>
+      agent.isActive &&
+      agent.availability === 'AVAILABLE' &&
+      agent.activeTickets < Math.min(agent.capacity, 5) &&
+      agent.userId !== ticket.assignedAgentId
+    );
+
+    targetAgent.replaceChildren(
+      el('option', {
+        text: availableAgents.length
+          ? 'Selecciona un agente'
+          : 'No hay otros agentes disponibles',
+        attrs: { value: '' }
+      })
+    );
+
+    for (const agent of availableAgents) {
+      targetAgent.append(
+        el('option', {
+          text: `${agent.name} (${agent.activeTickets}/${agent.capacity})`,
+          attrs: { value: agent.userId }
+        })
+      );
+    }
+
+    assignmentReason.value = '';
+    assignmentReason.required = Boolean(ticket.assignedAgentId);
+
+    assignmentForm.querySelector('button').disabled =
+      availableAgents.length === 0;
+
+    assignmentForm.hidden = false;
   }
 
   await reloadTickets();

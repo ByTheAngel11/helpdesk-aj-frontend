@@ -15,8 +15,30 @@ const menu = {
     icon: '◉'
   }
 ],
-  AGENT: [{ title: 'Bandeja de tickets', href: '/pages/agente/index.html', icon: '▤' }],
-  ADMIN: [{ title: 'Supervisión', href: '/pages/administrador/index.html', icon: '▦' }]
+  AGENT: [
+  {
+    title: 'Bandeja de tickets',
+    href: '/pages/agente/index.html',
+    icon: '▤'
+  },
+  {
+    title: 'Conversaciones',
+    href: '/pages/agente/chat.html',
+    icon: '◉'
+  }
+],
+ADMIN: [
+  {
+    title: 'Supervisión',
+    href: '/pages/administrador/index.html',
+    icon: '▦'
+  },
+  {
+    title: 'Conversaciones',
+    href: '/pages/administrador/chat.html',
+    icon: '◉'
+  }
+]
 };
 
 export function renderLayout(user, activeLabel) {
