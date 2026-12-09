@@ -306,7 +306,7 @@ class StaffChat {
         'Conversación en supervisión. Solo lectura.';
     }
   }
-
+  
   async submitMessage() {
     if (!this.canSendMessage()) {
         throw new Error(
