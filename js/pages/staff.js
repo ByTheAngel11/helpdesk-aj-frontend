@@ -96,29 +96,73 @@ if (user) {
       form.reset();
     }
   });
-  if (!isAdmin) {
-    document.querySelector('#availability-form').hidden = false;
-    document.querySelector('#availability-form').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      try { await changeAvailability(availability.value); showMessage(message, 'Disponibilidad actualizada.'); await reloadTickets(); }
-      catch (error) { showMessage(message, error.message, true); }
-    });
-  } else {
-    document.querySelector('#dispatch-button').hidden = false;
-    document.querySelector('#dispatch-button').addEventListener('click', async () => {
-      try { const result = await dispatch(); showMessage(message, `Cola procesada. Asignaciones: ${result.assigned?.length ?? 0}.`); await reloadTickets(); }
-      catch (error) { showMessage(message, error.message, true); }
-    });
+    async function reloadAgents() {
+    if (!isAdmin) {
+      return;
+    }
+
     try {
       const { agents } = await getAgents();
       const target = document.querySelector('#agents-list');
+
       target.replaceChildren();
+
       for (const agent of agents || []) {
-        target.append(el('div', { className: 'agent-row' },
-          el('strong', { text: agent.name }),
-          el('span', { className: 'small-muted', text: `${agent.availability} · ${agent.activeTickets}/${agent.capacity} tickets` })));
+        target.append(
+          el('div', { className: 'agent-row' },
+            el('strong', { text: agent.name }),
+            el('span', {
+              className: 'small-muted',
+              text: `${agent.availability} · ${agent.activeTickets}/${agent.capacity} tickets`
+            })
+          )
+        );
       }
-    } catch (error) { showMessage(message, error.message, true); }
+    } catch (error) {
+      showMessage(message, error.message, true);
+    }
   }
+
+  const availabilityForm = document.querySelector('#availability-form');
+
+  availabilityForm.hidden = false;
+
+  availabilityForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    try {
+      await changeAvailability(availability.value);
+      showMessage(message, 'Disponibilidad actualizada.');
+
+      await reloadTickets();
+      await reloadAgents();
+    } catch (error) {
+      showMessage(message, error.message, true);
+    }
+  });
+
+  if (isAdmin) {
+    const dispatchButton = document.querySelector('#dispatch-button');
+
+    dispatchButton.hidden = false;
+
+    dispatchButton.addEventListener('click', async () => {
+      try {
+        const result = await dispatch();
+
+        showMessage(
+          message,
+          `Cola procesada. Asignaciones: ${result.assigned?.length ?? 0}.`
+        );
+
+        await reloadTickets();
+        await reloadAgents();
+      } catch (error) {
+        showMessage(message, error.message, true);
+      }
+    });
+  }
+
   await reloadTickets();
+  await reloadAgents();
 }
