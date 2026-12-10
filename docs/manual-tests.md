@@ -55,3 +55,23 @@ Estados permitidos:
 - Bloqueada.
 
 No marcar una prueba como aprobada sin ejecutarla.
+
+## Integración ampliada
+
+- [ ] Inicio público, tienda y catálogo desde la API.
+- [ ] Invitado anónimo: crear conversación, iniciar bot, responder texto y opciones.
+- [ ] Invitado no verificado: denegación de historial y pedidos privados.
+- [ ] OTP: correo recibido en Mailtrap, confirmación y consulta de historial de la sesión.
+- [ ] Cliente e invitado verificado: consultar PED-DEMO-001 con el correo asociado.
+- [ ] Escalar a agente disponible, verificar WAITING_AGENT y HUMAN, intercambiar mensajes.
+- [ ] Disponibilidad manual y desconexión: panel del administrador actualizado, ticket conservado.
+- [ ] Adjuntar JPG, PNG y PDF; descargar y comprobar contenido. Rechazar tipo o tamaño inválido.
+- [ ] Invitado: adjunto asociado a mensaje propio, no a mensaje del agente.
+- [ ] Resolver y reabrir un ticket autorizado.
+- [ ] Administrador: crear borrador de bot, configurar nodos y opciones, publicar y probar flujo.
+- [ ] Administrador: editar políticas SLA y horario laboral; visualizar ciclos por ticket.
+- [ ] Crear artículo, editar, desactivar y reactivar; usuario no administrador no ve inactivos.
+- [ ] Buscar tickets, conversaciones y artículos según permisos; esperar indexación si procede.
+- [ ] Notificaciones de mensajes, resolución, SLA y disponibilidad; reconexión sin duplicados.
+- [ ] Revisar navegación y formularios en pantalla pequeña.
+- [ ] Arranque con Docker Compose completo, sin backend local duplicado.

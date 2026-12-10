@@ -159,27 +159,19 @@ Antes de integrar cambios se deben verificar:
 - Administración de categorías.
 - Diseño adaptable.
 
-## Limitaciones actuales
+## Integración ampliada
 
-Las siguientes funcionalidades requieren servicios
-adicionales del backend:
+El frontend incorpora chat de invitados con OTP, catálogo y pedidos, adjuntos,
+administración de bots y SLA, conocimiento y búsqueda. Requiere el backend actualizado
+y el parche de integración que acompaña esta entrega. Consulta `docs/integration.md`.
 
-- Consulta de productos y pedidos.
-- Selección de pedidos sin introducir UUID.
-- Atención de invitados y verificación de correo.
-- Reactivación de categorías.
-- Selección de agentes destino por agentes ordinarios.
-- Consulta de clientes por agentes ordinarios.
-- Archivos adjuntos.
-- Consulta y configuración detallada de SLA.
-- Búsqueda de soluciones.
-- Administración de flujos del bot.
+## Limitaciones y verificación
 
-Los filtros de tickets operan sobre los registros
-devueltos por la API actual.
-
-Las funcionalidades pendientes no se simulan mediante
-datos locales ni endpoints inexistentes.
+- La creación manual de tickets por personal conserva los campos UUID donde la API no ofrece selectores autorizados.
+- La selección de agentes destino por agentes ordinarios y la reactivación de categorías conservan el comportamiento anterior.
+- Los adjuntos recién cargados pueden requerir actualizar los mensajes en la otra ventana; el invitado cuenta con consulta periódica.
+- La búsqueda depende de la indexación asíncrona del backend.
+- Las pruebas del cliente HTTP no sustituyen las pruebas de integración con PostgreSQL, SMTP, Elasticsearch y Socket.IO.
 
 ## Backend
 
