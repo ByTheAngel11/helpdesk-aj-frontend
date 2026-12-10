@@ -465,18 +465,28 @@ class CustomerChat {
     }
 
     const hasAgentOption = node.options.some(
-  (option) =>
-    option.label.trim().toLowerCase() ===
-    'hablar con un agente'
-);
+      (option) =>
+        option.label.trim().toLowerCase() ===
+        'hablar con un agente'
+    );
 
-if (!hasAgentOption) {
-  this.addOption('Hablar con un agente', () => {
-    return this.submitBotInput({
-      requestAgent: true
+    if (!hasAgentOption) {
+      this.addOption('Hablar con un agente', () => {
+        return this.submitBotInput({
+          requestAgent: true
+        });
+      });
+    }
+
+    this.addOption('Cambiar de tema', async () => {
+      if (!window.confirm(
+        'Se iniciará una nueva consulta. Tu conversación anterior se conservará. ¿Continuar?'
+      )) {
+        return;
+      }
+
+      await this.createNewConversation();
     });
-  });
-}
 
     this.options.append(
       createBotGuidance(node, this.botState.offerAgent)

@@ -337,44 +337,120 @@ class GuestChat {
 
   async renderBotState() {
     this.controls.replaceChildren();
-    if (this.botState?.requiresEscalation) { await this.showEscalation(); return; }
+
+    if (this.botState?.requiresEscalation) {
+      await this.showEscalation();
+      return;
+    }
+
     if (this.botState?.finished) {
       this.conversation.attentionState = 'FINISHED';
-      this.chatState.textContent = 'Atención finalizada. Puedes iniciar una nueva conversación.';
-      if (this.verified) await this.loadPrivate();
+      this.chatState.textContent =
+        'Atención finalizada. Puedes iniciar una nueva conversación.';
+
+      if (this.verified) {
+        await this.loadPrivate();
+      }
+
       this.controls.append(
         this.makeAction(
           'Iniciar otra consulta',
           () => this.createConversation()
         )
       );
-      
+
       return;
     }
+
     const node = this.botState?.node;
-    if (!node) { await this.showFlows(); return; }
-    this.chatState.textContent = this.botState.offerAgent ? 'Puedes solicitar atención humana.' : states.BOT;
+
+    if (!node) {
+      await this.showFlows();
+      return;
+    }
+
+    this.chatState.textContent = this.botState.offerAgent
+      ? 'Puedes solicitar atención humana.'
+      : states.BOT;
+
     const actions = row();
+
     if (node.type !== 'TEXT_INPUT') {
-      for (const option of node.options || []) actions.append(this.makeAction(option.label, () => this.respond({ optionId: option.id }, option.label), true));
+      for (const option of node.options || []) {
+        actions.append(
+          this.makeAction(
+            option.label,
+            () => this.respond(
+              { optionId: option.id },
+              option.label
+            ),
+            true
+          )
+        );
+      }
     }
-    if (!(node.options || []).some(option => option.label.trim().toLowerCase() === 'hablar con un agente')) {
-      actions.append(this.makeAction('Hablar con un agente', () => this.respond({ requestAgent: true }, 'Solicitar atención humana'), true));
+
+    if (!(node.options || []).some(
+      option => option.label.trim().toLowerCase() ===
+        'hablar con un agente'
+    )) {
+      actions.append(
+        this.makeAction(
+          'Hablar con un agente',
+          () => this.respond(
+            { requestAgent: true },
+            'Solicitar atención humana'
+          ),
+          true
+        )
+      );
     }
-    const form = el('form', { className: 'support-actions' });
+
+    actions.append(
+      this.makeAction('Cambiar de tema', async () => {
+        if (!window.confirm(
+          'Se iniciará una nueva consulta. Tu conversación anterior se conservará. ¿Continuar?'
+        )) {
+          return;
+        }
+
+        await this.createConversation();
+      }, true)
+    );
+
+    const form = el('form', {
+      className: 'support-actions'
+    });
+
     const response = input('response', {
       required: '',
       maxlength: 1000,
       placeholder: 'Escribe una pregunta o respuesta...'
     });
-    form.append(field('Respuesta', response), submitButton('Enviar'));
-    this.bind(form, () => this.respond({ text: response.value.trim() }, response.value.trim()));
+
+    form.append(
+      field('Respuesta', response),
+      submitButton('Enviar')
+    );
+
+    this.bind(form, () =>
+      this.respond(
+        { text: response.value.trim() },
+        response.value.trim()
+      )
+    );
+
     this.controls.append(
       actions,
       createBotGuidance(node, this.botState.offerAgent),
       form
     );
-    if (!this.verified) this.controls.append(text('Para consultar información privada, verifica tu correo en Identificación.'));
+
+    if (!this.verified) {
+      this.controls.append(
+        text('Para consultar información privada, verifica tu correo en Identificación.')
+      );
+    }
   }
 
   async showEscalation() {

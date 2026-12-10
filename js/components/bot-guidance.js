@@ -57,5 +57,14 @@ export function createBotGuidance(node, offerAgent) {
     );
   }
 
+    container.append(
+    el('p', {
+        className: 'bot-guidance__hint',
+        text:
+        'Puedes saludar, agradecer, elegir una opción, ' +
+        'cambiar de tema o solicitar atención humana.'
+    })
+    );
+
   return container;
 }
