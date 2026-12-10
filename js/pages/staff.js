@@ -5,7 +5,12 @@ import {
   getTicket,
   assignTicket
 } from '../api/tickets.api.js';
-import { getAgents, changeAvailability, dispatch } from '../api/agents.api.js';
+import {
+  getAgents,
+  getMyAvailability,
+  changeAvailability,
+  dispatch
+} from '../api/agents.api.js';
 import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
@@ -143,21 +148,63 @@ if (user) {
     }
   }
 
-  const availabilityForm = document.querySelector('#availability-form');
+  const availabilityForm = document.querySelector(
+    '#availability-form'
+  );
+
+  const availabilityButton = availabilityForm.querySelector(
+    '[type=submit]'
+  );
 
   availabilityForm.hidden = false;
+
+  availability.disabled = true;
+  availabilityButton.disabled = true;
+
+  async function loadAvailability() {
+    try {
+      const { agent } = await getMyAvailability();
+
+      availability.value = agent.availability;
+      availability.disabled = false;
+      availabilityButton.disabled = false;
+    } catch (error) {
+      showMessage(message, error.message, true);
+    }
+  }
 
   availabilityForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
+    if (!availability.value) {
+      showMessage(
+        message,
+        'Selecciona un estado válido.',
+        true
+      );
+
+      return;
+    }
+
+    setBusy(availabilityButton, true);
+    availability.disabled = true;
+
     try {
-      await changeAvailability(availability.value);
+      const { agent } = await changeAvailability(
+        availability.value
+      );
+
+      availability.value = agent.availability;
+
       showMessage(message, 'Disponibilidad actualizada.');
 
       await reloadTickets();
       await reloadAgents();
     } catch (error) {
       showMessage(message, error.message, true);
+    } finally {
+      setBusy(availabilityButton, false);
+      availability.disabled = false;
     }
   });
 
@@ -276,4 +323,5 @@ if (user) {
 
   await reloadTickets();
   await reloadAgents();
+  await loadAvailability();
 }
