@@ -10,6 +10,7 @@ import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
+import { socket } from '../socket/socket-client.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -45,6 +46,7 @@ class StaffChat {
 
     this.messageForm = document.querySelector('#message-form');
     this.messageInput = document.querySelector('#message-input');
+    this.refreshPending = false;
 
     this.realtime = new ChatRealtime(
     (messages) => this.renderHistory(messages),
@@ -72,8 +74,15 @@ class StaffChat {
   }
 
   bindEvents() {
+    socket.on('conversations:changed', () => {
+    this.requestConversationRefresh();
+  });
+
+  socket.on('connect', () => {
+    this.requestConversationRefresh();
+  });
     this.refreshButton.addEventListener('click', () => {
-      this.execute(async () => {
+      void this.execute(async () => {
         if (this.conversation) {
           await this.selectConversation(this.conversation.id);
         } else {
@@ -85,7 +94,7 @@ class StaffChat {
     this.messageForm.addEventListener('submit', (event) => {
       event.preventDefault();
 
-      this.execute(() => this.submitMessage());
+      void this.execute(() => this.submitMessage());
     });
   }
 
@@ -105,6 +114,14 @@ class StaffChat {
     } finally {
       this.busy = false;
       this.setControlsDisabled(false);
+
+      if (this.refreshPending) {
+        this.refreshPending = false;
+
+        void this.execute(() =>
+          this.refreshAssignedConversations()
+        );
+      }
     }
   }
 
@@ -352,6 +369,44 @@ class StaffChat {
     this.messages.scrollTop =
         this.messages.scrollHeight;
     }
+
+  requestConversationRefresh() {
+    this.refreshPending = true;
+
+    if (this.busy) {
+      return;
+    }
+
+    this.refreshPending = false;
+
+    return this.execute(
+      () => this.refreshAssignedConversations()
+    );
+  }
+
+  async refreshAssignedConversations() {
+    await this.loadConversations();
+
+    if (!this.conversation) {
+      return;
+    }
+
+    const conversationId = this.conversation.id;
+
+    const { conversation } = await getConversation(
+      conversationId
+    );
+
+    const ticketResponse = conversation.ticketId
+      ? await getTicket(conversation.ticketId)
+      : null;
+
+    this.conversation = conversation;
+    this.ticket = ticketResponse?.ticket ?? null;
+
+    await this.loadMessages();
+    this.updateConversationState();
+  }
 }
 
 const role = document.body.dataset.role;

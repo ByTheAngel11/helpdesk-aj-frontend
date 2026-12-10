@@ -19,6 +19,7 @@ import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
+import { socket } from '../socket/socket-client.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -56,6 +57,7 @@ class CustomerChat {
     this.categorySelect = document.querySelector('#category');
     this.orderField = document.querySelector('#order-field');
     this.orderInput = document.querySelector('#order-id');
+    this.refreshPending = false;
 
     this.realtime = new ChatRealtime(
     (messages) => this.renderHistory(messages),
@@ -83,6 +85,13 @@ class CustomerChat {
   }
 
   bindEvents() {
+    socket.on('conversations:changed', () => {
+      this.requestConversationRefresh();
+    });
+
+    socket.on('connect', () => {
+      this.requestConversationRefresh();
+    });
     this.newButton.addEventListener('click', () => {
       this.execute(() => this.createNewConversation());
     });
@@ -108,8 +117,8 @@ class CustomerChat {
     }
 
     this.busy = true;
-    this.setControlsDisabled(true);
     this.notice.hidden = true;
+    this.setControlsDisabled(true);
 
     try {
       await action();
@@ -118,6 +127,14 @@ class CustomerChat {
     } finally {
       this.busy = false;
       this.setControlsDisabled(false);
+
+      if (this.refreshPending) {
+        this.refreshPending = false;
+
+        void this.execute(() =>
+          this.refreshAssignedConversation()
+        );
+      }
     }
   }
 
@@ -611,6 +628,44 @@ if (!hasAgentOption) {
     this.messages.scrollTop =
         this.messages.scrollHeight;
     }
+
+    requestConversationRefresh() {
+    this.refreshPending = true;
+
+    if (this.busy) {
+      return;
+    }
+
+    this.refreshPending = false;
+
+    return this.execute(
+      () => this.refreshAssignedConversation()
+    );
+  }
+
+  async refreshAssignedConversation() {
+    if (!this.conversation) {
+      await this.loadConversations();
+      return;
+    }
+
+    const conversationId = this.conversation.id;
+    const previousState = this.conversation.attentionState;
+
+    const { conversation } = await getConversation(
+      conversationId
+    );
+
+    this.conversation = conversation;
+
+    await this.loadConversations();
+
+    if (previousState !== conversation.attentionState) {
+      this.botState = null;
+      await this.loadMessages();
+      await this.updateConversationState();
+    }
+  }
 }
 
 const user = await requireSession(['CUSTOMER']);
