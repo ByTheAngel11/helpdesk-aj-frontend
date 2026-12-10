@@ -3,6 +3,11 @@ import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
 import { priorities, statuses } from '../utils/roles.js';
+import {
+  renderTicketHistory
+} from '../components/ticket-history.js';
+
+const REOPEN_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 const user = await requireSession(['CUSTOMER']);
 if (user) {
@@ -33,16 +38,27 @@ if (user) {
         content.append(el('div', { className: 'resolution-box' },
           el('strong', { text: 'Solución registrada' }), el('p', { text: ticket.resolutionText })));
       }
-      form.hidden = ticket.status !== 'RESOLVED';
+      const canReopen =
+        ticket.status === 'RESOLVED' &&
+        Boolean(ticket.resolvedAt) &&
+        Date.now() - new Date(ticket.resolvedAt).getTime() <=
+          REOPEN_WINDOW_MS;
+
+      form.hidden = !canReopen;
+      const log = document.querySelector('#ticket-history');
+
       try {
         const { history } = await getTicketHistory(id);
-        const log = document.querySelector('#ticket-history');
-        log.replaceChildren();
-        for (const item of history || []) {
-          log.append(el('li', {}, el('strong', { text: item.eventType || 'Actualización' }),
-            el('span', { className: 'small-muted', text: formatDate(item.createdAt) })));
-        }
-      } catch { /* Historial opcional para el detalle: mensaje principal permanece visible. */ }
+
+        renderTicketHistory(log, history || []);
+      } catch {
+        log.replaceChildren(
+          el('li', {
+            className: 'small-muted',
+            text: 'No fue posible consultar el historial.'
+          })
+        );
+      }
     } catch (error) { showMessage(info, error.message, true); }
   }
   form.addEventListener('submit', async (event) => {

@@ -13,6 +13,24 @@
 <section class="card"><h2>Detalle y atención</h2>
 <div class="field"><label for="ticket-select">Ticket</label><select id="ticket-select"><option value="">Selecciona un ticket</option></select></div>
 <div id="selected-ticket" class="small-muted">Selecciona un ticket para consultar sus datos.</div>
+
+    <form id="priority-form" hidden>
+    <div class="field">
+        <label for="ticket-priority">Prioridad</label>
+
+        <select id="ticket-priority" name="priority" required>
+        <option value="LOW">Baja</option>
+        <option value="MEDIUM">Media</option>
+        <option value="HIGH">Alta</option>
+        <option value="CRITICAL">Crítica</option>
+        </select>
+    </div>
+
+    <button class="button button--ghost" type="submit">
+        Actualizar prioridad
+    </button>
+    </form>
+
 <div class="action-gap"><button id="start-button" class="button button--ghost" type="button" disabled>Iniciar atención</button></div>
 <form id="resolve-form">
   <div class="field">
@@ -34,7 +52,21 @@
   >
     Resolver ticket
   </button>
-</form><hr class="divider">
+</form>
+
+
+    <section id="ticket-history-section" hidden>
+    <hr class="divider">
+
+    <h3>Historial del ticket</h3>
+
+    <ul id="staff-ticket-history" class="ticket-history">
+        <li class="small-muted">Selecciona un ticket.</li>
+    </ul>
+    </section>
+
+
+<hr class="divider">
 <form id="assignment-form" hidden>
   <h3>Asignación de ticket</h3>
 

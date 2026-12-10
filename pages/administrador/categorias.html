@@ -1,0 +1,190 @@
+
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Categorías — Helpdesk AJ</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/administration.css">
+</head>
+<body data-role="ADMIN">
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-content">
+      <header id="app-header" class="app-header"></header>
+
+      <main id="main" class="page-content">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">ADMINISTRACIÓN</span>
+            <h1>Categorías</h1>
+            <p>Configura las categorías de las solicitudes de soporte.</p>
+          </div>
+        </section>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span id="total-categories" class="stat-number">—</span>
+            <span class="stat-label">Categorías registradas</span>
+          </div>
+
+          <div class="stat-card">
+            <span id="active-categories" class="stat-number">—</span>
+            <span class="stat-label">Categorías activas</span>
+          </div>
+
+          <div class="stat-card">
+            <span id="inactive-categories" class="stat-number">—</span>
+            <span class="stat-label">Categorías inactivas</span>
+          </div>
+        </div>
+
+        <div
+          id="categories-message"
+          class="notice"
+          role="alert"
+          hidden
+        ></div>
+
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>Categorías registradas</h2>
+                <p>Configuración de las solicitudes.</p>
+              </div>
+
+              <button
+                id="refresh-categories"
+                class="button button--ghost button--small"
+                type="button"
+              >
+                Actualizar
+              </button>
+            </div>
+
+            <div class="admin-filters admin-filters--compact">
+              <div class="field">
+                <label for="category-search">Buscar categoría</label>
+
+                <input
+                  id="category-search"
+                  type="search"
+                  placeholder="Nombre de la categoría"
+                >
+              </div>
+
+              <div class="field">
+                <label for="category-status">Estado</label>
+
+                <select id="category-status">
+                  <option value="">Todas</option>
+                  <option value="active">Activas</option>
+                  <option value="inactive">Inactivas</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="categories-list" class="category-list">
+              <p class="small-muted">Cargando categorías…</p>
+            </div>
+          </section>
+
+          <section id="category-form-section" class="card">
+            <h2 id="category-form-title">Crear categoría</h2>
+
+            <p id="category-form-description">
+              Define las características de una nueva categoría.
+            </p>
+
+            <form id="category-form">
+              <div class="field">
+                <label for="category-name">Nombre</label>
+
+                <input
+                  id="category-name"
+                  name="name"
+                  maxlength="120"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="default-priority">
+                  Prioridad predeterminada
+                </label>
+
+                <select
+                  id="default-priority"
+                  name="defaultPriority"
+                  required
+                >
+                  <option value="LOW">Baja</option>
+                  <option value="MEDIUM" selected>Media</option>
+                  <option value="HIGH">Alta</option>
+                  <option value="CRITICAL">Crítica</option>
+                </select>
+              </div>
+
+              <div class="admin-checkbox">
+                <input
+                  id="requires-order"
+                  name="requiresOrder"
+                  type="checkbox"
+                >
+
+                <label for="requires-order">
+                  Requiere un pedido asociado
+                </label>
+              </div>
+
+              <p class="small-muted">
+                Si se activa esta opción, el cliente deberá proporcionar
+                un pedido válido al crear el ticket.
+              </p>
+
+              <div class="admin-actions">
+                <button
+                  id="cancel-category-edit"
+                  class="button button--ghost"
+                  type="button"
+                  hidden
+                >
+                  Cancelar
+                </button>
+
+                <button
+                  id="save-category"
+                  class="button"
+                  type="submit"
+                >
+                  Crear categoría
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button
+    id="menu-toggle"
+    class="button button--small menu-toggle"
+    type="button"
+    aria-label="Mostrar u ocultar menú"
+  >
+    ☰ Menú
+  </button>
+
+  <script type="module" src="/js/pages/admin-categories.js"></script>
+</body>
+</html>

@@ -36,3 +36,45 @@
 @media (max-width: 580px) { .app-header { padding: 1rem; } .user-chip span:last-child { display: none; } .header-actions { gap: .5rem; } .page-heading { flex-direction: column; align-items: start; } .stats-grid { grid-template-columns: 1fr 1fr; } .card { padding: 1rem; } .ticket-row { align-items: start; } }
 
 .action-gap { margin: 1rem 0; }
+
+
+/* Ajustes de distribución */
+
+.grid-2 {
+  align-items: start;
+}
+
+.header-actions {
+  flex-shrink: 0;
+}
+
+.sidebar {
+  gap: 1rem;
+}
+
+@media (max-width: 580px) {
+  .header-title .eyebrow {
+    display: none;
+  }
+
+  .header-title strong {
+    font-size: .85rem;
+  }
+
+  .header-actions {
+    gap: .5rem;
+  }
+
+  .header-actions .avatar {
+    display: none;
+  }
+
+  .header-actions .user-chip {
+    display: none;
+  }
+
+  .header-actions .button {
+    font-size: .75rem;
+    padding: .5rem .65rem;
+  }
+}

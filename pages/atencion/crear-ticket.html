@@ -1,0 +1,187 @@
+
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Crear ticket — Helpdesk AJ</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-content">
+      <header id="app-header" class="app-header"></header>
+
+      <main id="main" class="page-content">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">GESTIÓN DE ATENCIÓN</span>
+            <h1>Crear ticket</h1>
+            <p>Registra una solicitud en nombre de un cliente.</p>
+          </div>
+        </section>
+
+        <div class="grid-2">
+          <section class="card">
+            <h2>Datos de la solicitud</h2>
+
+            <form id="manual-ticket-form">
+              <div id="customer-input-field" class="field" hidden>
+                <label for="customer-id">Identificador del cliente</label>
+
+                <input
+                  id="customer-id"
+                  name="customerId"
+                  type="text"
+                  disabled
+                >
+
+                <small class="hint">
+                  UUID de un cliente registrado.
+                </small>
+              </div>
+
+              <div id="customer-select-field" class="field" hidden>
+                <label for="customer-search">Buscar cliente</label>
+
+                <input
+                  id="customer-search"
+                  type="search"
+                  placeholder="Nombre o correo electrónico"
+                >
+
+                <label for="customer-select">Cliente</label>
+
+                <select
+                  id="customer-select"
+                  name="selectedCustomerId"
+                  disabled
+                >
+                  <option value="">Selecciona un cliente</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="category">Categoría</label>
+
+                <select id="category" name="categoryId" required>
+                  <option value="">Cargando categorías…</option>
+                </select>
+              </div>
+
+              <div id="order-field" class="field" hidden>
+                <label for="order-id">Identificador del pedido</label>
+
+                <input
+                  id="order-id"
+                  name="orderId"
+                  type="text"
+                  disabled
+                >
+
+                <small class="hint">
+                  El pedido debe pertenecer al cliente seleccionado.
+                </small>
+              </div>
+
+              <div class="field">
+                <label for="title">Título</label>
+
+                <input
+                  id="title"
+                  name="title"
+                  minlength="5"
+                  maxlength="200"
+                  placeholder="Resumen de la solicitud"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="description">Descripción</label>
+
+                <textarea
+                  id="description"
+                  name="description"
+                  minlength="10"
+                  maxlength="5000"
+                  placeholder="Describe el problema del cliente"
+                  required
+                ></textarea>
+              </div>
+
+              <div
+                id="manual-ticket-message"
+                class="notice"
+                role="alert"
+                hidden
+              ></div>
+
+              <button class="button button--full" type="submit" disabled>
+                Registrar ticket
+              </button>
+            </form>
+          </section>
+
+          <aside class="card manual-ticket-summary">
+            <h2>Resumen de la solicitud</h2>
+
+            <dl class="detail-grid">
+              <div>
+                <dt>Cliente</dt>
+                <dd id="summary-customer">Sin seleccionar</dd>
+              </div>
+
+              <div>
+                <dt>Categoría</dt>
+                <dd id="summary-category">Sin seleccionar</dd>
+              </div>
+
+              <div>
+                <dt>Prioridad inicial</dt>
+                <dd id="summary-priority">—</dd>
+              </div>
+
+              <div>
+                <dt>Pedido obligatorio</dt>
+                <dd id="summary-order">—</dd>
+              </div>
+            </dl>
+
+            <hr class="divider">
+
+            <p class="small-muted">
+              El sistema comprobará si existen solicitudes similares
+              antes de registrar el ticket.
+            </p>
+
+            <p class="small-muted">
+              La asignación del agente se realizará automáticamente
+              según su disponibilidad y capacidad.
+            </p>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button
+    id="menu-toggle"
+    class="button button--small menu-toggle"
+    type="button"
+    aria-label="Mostrar u ocultar menú"
+  >
+    ☰ Menú
+  </button>
+
+  <script type="module" src="/js/pages/manual-ticket.js"></script>
+</body>
+</html>
