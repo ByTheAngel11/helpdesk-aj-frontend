@@ -6,8 +6,9 @@ import {
 
 import { socket } from '../socket/socket-client.js';
 import { el, formatDate } from '../utils/dom.js';
+import { destinationFor } from '../utils/roles.js';
 
-export function createNotificationCenter() {
+export function createNotificationCenter(user) {
   let isLoading = false;
   let refreshPending = false;
   let unreadCount = 0;
@@ -101,6 +102,18 @@ export function createNotificationCenter() {
     );
   }
 
+  function getTicketUrl(ticketId) {
+    const path = user.role === 'CUSTOMER'
+      ? '/pages/cliente/ticket.html'
+      : destinationFor(user.role);
+
+    const params = new URLSearchParams({
+      id: ticketId
+    });
+
+    return `${path}?${params}`;
+  }
+
   function createNotificationItem(notification) {
     const isUnread = notification.readAt === null;
 
@@ -124,6 +137,10 @@ export function createNotificationCenter() {
       })
     );
 
+    const actions = el('div', {
+      className: 'notification-actions'
+    });
+
     if (isUnread) {
       const readButton = el('button', {
         className: 'notification-read-button',
@@ -136,18 +153,32 @@ export function createNotificationCenter() {
       );
 
       readButton.addEventListener('click', () => {
-        void markAsRead(notification.id, readButton);
+        void markAsRead(notification.id);
       });
 
-      item.append(readButton);
+      actions.append(readButton);
     } else {
-      item.append(
+      actions.append(
         el('span', {
           className: 'small-muted',
           text: 'Leída'
         })
       );
     }
+
+    if (notification.ticketId) {
+      actions.append(
+        el('a', {
+          className: 'notification-ticket-link',
+          text: 'Consultar ticket →',
+          attrs: {
+            href: getTicketUrl(notification.ticketId)
+          }
+        })
+      );
+    }
+
+    item.append(actions);
 
     return item;
   }
@@ -206,19 +237,17 @@ export function createNotificationCenter() {
     }
   }
 
-  async function markAsRead(notificationId, button) {
+  async function markAsRead(notificationId) {
     if (pendingNotifications.has(notificationId)) {
       return;
     }
 
     pendingNotifications.add(notificationId);
-    button.disabled = true;
 
     try {
       await markNotificationAsRead(notificationId);
     } catch (error) {
       status.textContent = error.message;
-      button.disabled = false;
       return;
     } finally {
       pendingNotifications.delete(notificationId);
@@ -254,20 +283,10 @@ export function createNotificationCenter() {
     }
   });
 
-  refreshButton.addEventListener(
-    'click',
-    handleRefresh
-  );
+  refreshButton.addEventListener('click', handleRefresh);
 
-  document.addEventListener(
-    'click',
-    handleOutsideClick
-  );
-
-  document.addEventListener(
-    'keydown',
-    handleKeydown
-  );
+  document.addEventListener('click', handleOutsideClick);
+  document.addEventListener('keydown', handleKeydown);
 
   socket.on('notifications:changed', handleRefresh);
   socket.on('connect', handleRefresh);

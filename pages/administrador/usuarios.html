@@ -1,0 +1,239 @@
+
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Usuarios — Helpdesk AJ</title>
+
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/administration.css">
+</head>
+<body data-role="ADMIN">
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="app-content">
+      <header id="app-header" class="app-header"></header>
+
+      <main id="main" class="page-content">
+        <section class="page-heading">
+          <div>
+            <span class="eyebrow">ADMINISTRACIÓN</span>
+            <h1>Usuarios</h1>
+            <p>Administra las cuentas y los agentes de soporte.</p>
+          </div>
+        </section>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span id="total-users" class="stat-number">—</span>
+            <span class="stat-label">Usuarios registrados</span>
+          </div>
+
+          <div class="stat-card">
+            <span id="active-users" class="stat-number">—</span>
+            <span class="stat-label">Usuarios activos</span>
+          </div>
+
+          <div class="stat-card">
+            <span id="total-agents" class="stat-number">—</span>
+            <span class="stat-label">Agentes registrados</span>
+          </div>
+        </div>
+
+        <div id="users-message" class="notice" role="alert" hidden></div>
+
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Usuarios registrados</h2>
+              <p>Consulta y administra las cuentas del sistema.</p>
+            </div>
+
+            <button
+              id="refresh-users"
+              class="button button--ghost button--small"
+              type="button"
+            >
+              Actualizar
+            </button>
+          </div>
+
+          <div class="admin-filters">
+            <div class="field">
+              <label for="user-search">Buscar usuario</label>
+
+              <input
+                id="user-search"
+                type="search"
+                placeholder="Nombre o correo electrónico"
+              >
+            </div>
+
+            <div class="field">
+              <label for="role-filter">Rol</label>
+
+              <select id="role-filter">
+                <option value="">Todos</option>
+                <option value="CUSTOMER">Cliente</option>
+                <option value="AGENT">Agente</option>
+                <option value="ADMIN">Administrador</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="status-filter">Estado</label>
+
+              <select id="status-filter">
+                <option value="">Todos</option>
+                <option value="active">Activo</option>
+                <option value="inactive">Inactivo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-table-wrapper">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th scope="col">Usuario</th>
+                  <th scope="col">Rol</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Registro</th>
+                  <th scope="col">Acciones</th>
+                </tr>
+              </thead>
+
+              <tbody id="users-list">
+                <tr>
+                  <td colspan="5">Cargando usuarios…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="admin-form-grid">
+          <section class="card">
+            <h2>Registrar agente</h2>
+            <p>Crea una cuenta para un nuevo agente de soporte.</p>
+
+            <form id="agent-form">
+              <div class="field">
+                <label for="agent-name">Nombre completo</label>
+
+                <input
+                  id="agent-name"
+                  name="name"
+                  minlength="2"
+                  maxlength="160"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="agent-email">Correo electrónico</label>
+
+                <input
+                  id="agent-email"
+                  name="email"
+                  type="email"
+                  maxlength="254"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="agent-password">Contraseña</label>
+
+                <input
+                  id="agent-password"
+                  name="password"
+                  type="password"
+                  minlength="12"
+                  maxlength="128"
+                  autocomplete="new-password"
+                  required
+                >
+
+                <small class="hint">
+                  Debe contener al menos 12 caracteres.
+                </small>
+              </div>
+
+              <button class="button button--full" type="submit">
+                Registrar agente
+              </button>
+            </form>
+          </section>
+
+          <section id="user-edit-section" class="card" hidden>
+            <h2>Editar usuario</h2>
+
+            <p id="selected-user-label"></p>
+
+            <form id="user-edit-form">
+              <div class="field">
+                <label for="edit-name">Nombre completo</label>
+
+                <input
+                  id="edit-name"
+                  name="name"
+                  minlength="2"
+                  maxlength="160"
+                  required
+                >
+              </div>
+
+              <div class="field">
+                <label for="edit-email">Correo electrónico</label>
+
+                <input
+                  id="edit-email"
+                  name="email"
+                  type="email"
+                  maxlength="254"
+                  required
+                >
+              </div>
+
+              <div class="admin-actions">
+                <button
+                  id="cancel-user-edit"
+                  class="button button--ghost"
+                  type="button"
+                >
+                  Cancelar
+                </button>
+
+                <button class="button" type="submit">
+                  Guardar cambios
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <button
+    id="menu-toggle"
+    class="button button--small menu-toggle"
+    type="button"
+    aria-label="Mostrar u ocultar menú"
+  >
+    ☰ Menú
+  </button>
+
+  <script type="module" src="/js/pages/admin-users.js"></script>
+</body>
+</html>

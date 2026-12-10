@@ -4,11 +4,19 @@ import { renderTicketRows } from '../components/tickets.js';
 import { requireSession } from '../utils/session.js';
 import { el, showMessage, setBusy } from '../utils/dom.js';
 
+import {
+  confirmDuplicateTickets
+} from '../components/ticket-duplicates.js';
+
+import { socket } from '../socket/socket-client.js';
+import { createTicketFilters } from '../components/ticket-filters.js';
+
 const user = await requireSession(['CUSTOMER']);
 if (user) {
   renderLayout(user, 'Mis tickets');
   document.querySelector('#greeting').textContent = `Hola, ${user.name.split(' ')[0]}`;
   const list = document.querySelector('#ticket-list');
+  const ticketFilters = createTicketFilters(list, user);
   const info = document.querySelector('#tickets-message');
   const form = document.querySelector('#ticket-form');
   const categorySelect = document.querySelector('#category');
@@ -18,6 +26,7 @@ if (user) {
     try {
       const { tickets } = await getTickets();
       renderTicketRows(list, tickets || []);
+      ticketFilters.update(tickets || []);
       document.querySelector('#ticket-count').textContent = String(tickets?.length || 0);
     } catch (error) { showMessage(info, error.message, true); }
   }
@@ -54,12 +63,32 @@ if (user) {
     }
     setBusy(button, true, 'Creando ticket…');
     try {
+      const shouldContinue = await confirmDuplicateTickets(input);
+
+      if (!shouldContinue) {
+        return;
+      }
+
       const response = await createTicket(input);
       showMessage(message, `Ticket ${response.ticket.code} creado correctamente.`);
-      form.reset(); document.querySelector('#order-field').hidden = true;
+      form.reset();
+      document.querySelector('#order-field').hidden = true;
+      document.querySelector('#order-id').required = false;
       await loadTickets();
     } catch (error) { showMessage(message, error.message, true); }
     finally { setBusy(button, false); }
+  });
+
+    socket.on('conversations:changed', () => {
+    void loadTickets();
+  });
+
+  socket.on('notifications:changed', () => {
+    void loadTickets();
+  });
+
+  socket.on('connect', () => {
+    void loadTickets();
   });
   await Promise.all([loadCategories(), loadTickets()]);
 }

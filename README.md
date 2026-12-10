@@ -1,7 +1,8 @@
 
 # Helpdesk AJ — Frontend
 
-Interfaz web de una plataforma de soporte al cliente y gestión de tickets.
+Interfaz web de una plataforma de soporte al cliente y
+gestión de tickets con atención automatizada y humana.
 
 ## Tecnologías
 
@@ -9,21 +10,25 @@ Interfaz web de una plataforma de soporte al cliente y gestión de tickets.
 - CSS3.
 - JavaScript ES Modules.
 - Fetch API.
+- Socket.IO Client.
 - Node.js para el servidor local.
 
-No utiliza frameworks ni dependencias externas para su ejecución local.
+La aplicación no utiliza frameworks de frontend.
 
 ## Requisitos
 
 - Node.js 22 o superior.
+- npm.
 - Git.
-- Backend de Helpdesk AJ en ejecución.
+- Backend de Helpdesk AJ actualizado y en ejecución.
+- Base de datos configurada desde el backend.
 
 ## Instalación
 
 ```bash
 git clone https://github.com/ByTheAngel11/helpdesk-aj-frontend.git
 cd helpdesk-aj-frontend
+npm ci
 ```
 
 ## Ejecución
@@ -45,68 +50,136 @@ No abrir index.html directamente mediante file://.
 ### Cliente
 
 - Registro e inicio de sesión.
-- Creación de tickets.
-- Consulta de tickets e historial.
-- Reapertura de solicitudes.
+- Creación y consulta de tickets.
+- Advertencias de posibles tickets duplicados.
+- Historial de movimientos.
+- Reapertura de tickets dentro del plazo permitido.
+- Chat con el bot de soporte.
+- Solicitud de atención humana.
+- Comunicación en tiempo real.
+- Consulta de notificaciones.
+- Acceso a tickets desde las notificaciones.
 
 ### Agente
 
 - Bandeja de tickets.
+- Filtros de solicitudes.
 - Cambio de disponibilidad.
-- Inicio de atención.
-- Resolución de tickets asignados.
+- Inicio de atención de tickets asignados.
+- Resolución de tickets.
+- Cambio de prioridad de tickets propios.
+- Creación manual de tickets.
+- Consulta del historial.
+- Atención mediante Chat Web.
+- Notificaciones en tiempo real.
 
 ### Administrador
 
 - Supervisión de tickets y agentes.
-- Cambio de disponibilidad propia.
+- Consulta de disponibilidad y capacidad.
+- Asignación y transferencia de tickets.
 - Procesamiento de la cola de asignación.
-- Atención de tickets propios.
-- Actualización del listado de agentes.
+- Cambio de prioridad.
+- Creación manual de tickets.
+- Registro de agentes.
+- Consulta y edición de usuarios.
+- Activación y desactivación de usuarios.
+- Creación y edición de categorías.
+- Desactivación de categorías.
+- Consulta de notificaciones y alertas SLA.
 
-## Organización
+## Organización del proyecto
 
-- pages/: pantallas agrupadas por rol.
-- css/: estilos globales y particulares.
-- js/api/: comunicación con el backend.
-- js/components/: componentes reutilizables.
-- js/pages/: lógica de las páginas.
-- js/utils/: utilidades y manejo de sesión.
-- js/socket/: reservado para la integración Socket.IO.
+```text
+helpdesk-aj-frontend/
+├── css/
+│   ├── global.css
+│   ├── components.css
+│   └── pages/
+├── js/
+│   ├── api/
+│   ├── components/
+│   ├── pages/
+│   ├── socket/
+│   └── utils/
+├── pages/
+│   ├── administrador/
+│   ├── agente/
+│   ├── atencion/
+│   ├── auth/
+│   ├── cliente/
+│   └── tienda/
+├── index.html
+├── package.json
+├── server.mjs
+└── README.md
+```
 
 ## Configuración
 
-El backend utiliza el puerto 3000 y el frontend el puerto 5500.
+El backend utiliza el puerto 3000 y el frontend el
+puerto 5500.
 
-La dirección del backend se configura en js/api/api-client.js.
+La dirección del backend se configura en:
+
+js/api/api-client.js
+
+Las solicitudes HTTP se centralizan mediante apiRequest.
+
+La conexión en tiempo real se centraliza en:
+
+js/socket/socket-client.js
 
 ## Seguridad
 
-- Cookies de sesión HttpOnly gestionadas por el backend.
-- Peticiones HTTP con credenciales.
-- Navegación según el rol del usuario.
-- Los permisos se validan en el servidor.
+- Sesiones mediante cookies HttpOnly.
+- Solicitudes HTTP con credenciales.
+- Validación de sesión mediante /api/auth/me.
+- Navegación de acuerdo con el rol.
+- Renderizado seguro mediante textContent.
+- Validación de datos en formularios.
+- Autorización definitiva en el backend.
+- No se almacenan contraseñas ni tokens de sesión
+  en LocalStorage o SessionStorage.
 
-## Pruebas manuales
+## Validación manual
 
-Durante la etapa de consolidación se comprobó:
+Antes de integrar cambios se deben verificar:
 
-- Resolución de tickets desde el panel administrativo.
-- Validación de soluciones entre 10 y 5000 caracteres.
-- Disponibilidad de agentes y administradores.
-- Actualización del listado administrativo de agentes.
-- Procesamiento de la cola de asignación.
+- Inicio y cierre de sesión.
+- Restricciones de acceso por rol.
+- Creación, asignación y resolución de tickets.
+- Reapertura dentro del plazo permitido.
+- Detección de duplicados.
+- Transferencia entre agentes elegibles.
+- Cambio de prioridad.
+- Chat y reconexión.
+- Lectura y persistencia de notificaciones.
+- Administración de usuarios.
+- Administración de categorías.
+- Diseño adaptable.
 
-## Funcionalidades pendientes
+## Limitaciones actuales
 
-- Chat Web y bot conversacional.
-- Integración Socket.IO.
-- Atención de invitados.
-- Consulta de pedidos.
-- Interfaces de administración restantes.
-- Notificaciones.
+Las siguientes funcionalidades requieren servicios
+adicionales del backend:
+
+- Consulta de productos y pedidos.
+- Selección de pedidos sin introducir UUID.
+- Atención de invitados y verificación de correo.
+- Reactivación de categorías.
+- Selección de agentes destino por agentes ordinarios.
+- Consulta de clientes por agentes ordinarios.
 - Archivos adjuntos.
-- Visualización de SLA.
+- Consulta y configuración detallada de SLA.
+- Búsqueda de soluciones.
+- Administración de flujos del bot.
+
+Los filtros de tickets operan sobre los registros
+devueltos por la API actual.
+
+Las funcionalidades pendientes no se simulan mediante
+datos locales ni endpoints inexistentes.
 
 ## Backend
 
