@@ -1,0 +1,37 @@
+.support-section { margin-bottom: 1rem; min-width: 0; }
+.support-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; align-items: start; }
+.support-item { padding: .9rem 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.support-item:last-child { border-bottom: 0; }
+.support-item h3 { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.support-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: .55rem; }
+.support-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: .6rem 0; }
+.support-field { display: flex; flex-direction: column; gap: .3rem; min-width: 0; margin: .65rem 0; }
+.support-field > span { font-size: .85rem; font-weight: 700; }
+.support-field input:not([type=checkbox]), .support-field select, .support-field textarea { width: 100%; min-width: 0; }
+.support-list { padding-left: 1.2rem; overflow-wrap: anywhere; }
+.support-public { max-width: 1200px; }
+.support-public-nav { flex-wrap: wrap; gap: .7rem; }
+.support-guest-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.support-guest-chat { margin-bottom: 1rem; min-width: 0; }
+.support-guest-chat .chat-messages { min-height: 220px; max-height: 440px; overflow-y: auto; }
+.support-controls { padding: 1rem; border-top: 1px solid var(--line); }
+.support-controls:empty { display: none; }
+.attachment-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+.attachment-list .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.attachment-form { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.attachment-form .field { flex: 1 1 180px; }
+.message-attachments { font-size: .8rem; }
+.message-attachments:empty { display: none; }
+.message-attachments summary { cursor: pointer; color: var(--primary); margin-top: .4rem; }
+.bot-node-editor { border: 1px solid var(--line); border-radius: 10px; margin: .75rem 0; padding: .9rem; min-width: 0; }
+.bot-option-editor { padding: .7rem; margin: .5rem 0; background: var(--bg); border-radius: 8px; }
+.support-table-wrap { overflow-x: auto; }
+.support-table { border-collapse: collapse; width: 100%; }
+.support-table td, .support-table th { text-align: left; padding: .6rem; border-bottom: 1px solid var(--line); }
+.support-table input { max-width: 100%; }
+[hidden] { display: none !important; }
+@media (max-width: 580px) {
+  .support-public-nav .button { font-size: .78rem; }
+  .support-controls { padding: .7rem; }
+  .support-table td, .support-table th { padding: .4rem; }
+}
