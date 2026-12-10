@@ -6,6 +6,10 @@ import {
   disconnectSocket
 } from '../socket/socket-client.js';  
 
+import {
+  createNotificationCenter
+} from './notifications.js';
+
 const menu = {
   CUSTOMER: [
   {
@@ -67,19 +71,47 @@ export function renderLayout(user, activeLabel) {
     el('p', { className: 'small-muted', text: roleLabels[user.role] || '' })
   );
   sidebar.append(brand, nav, foot);
-  header.replaceChildren(
-    el('div', { className: 'header-title' }, el('span', { className: 'eyebrow', text: 'PLATAFORMA DE ATENCIÓN' }), el('strong', { text: activeLabel })),
-    el('div', { className: 'header-actions' },
-      el('span', { className: 'user-chip' },
-        el('span', { className: 'avatar', text: user.name.slice(0, 1).toUpperCase() }),
-        el('span', { text: user.name })),
-      el('button', { className: 'button button--ghost button--small', text: 'Cerrar sesión', attrs: { type: 'button' } })
-    )
-  );
-  header.querySelector('button').addEventListener('click', () => {
-    disconnectSocket();
-    return endSession();
-  });
+  const logoutButton = el('button', {
+  className: 'button button--ghost button--small',
+  text: 'Cerrar sesión',
+  attrs: { type: 'button' }
+});
+  
+header.replaceChildren(
+  el(
+    'div',
+    { className: 'header-title' },
+    el('span', {
+      className: 'eyebrow',
+      text: 'PLATAFORMA DE ATENCIÓN'
+    }),
+    el('strong', {
+      text: activeLabel
+    })
+  ),
+  el(
+    'div',
+    { className: 'header-actions' },
+    createNotificationCenter(),
+    el(
+      'span',
+      { className: 'user-chip' },
+      el('span', {
+        className: 'avatar',
+        text: user.name.slice(0, 1).toUpperCase()
+      }),
+      el('span', {
+        text: user.name
+      })
+    ),
+    logoutButton
+  )
+);
+
+  logoutButton.addEventListener('click', () => {
+  disconnectSocket();
+  void endSession();
+});
   document.querySelector('#menu-toggle')?.addEventListener('click', () => {
     document.body.classList.toggle('sidebar-open');
   });
