@@ -190,3 +190,58 @@
     width: 100%;
   }
 }
+
+.bot-welcome {
+  width: 100%;
+  padding: 20px;
+  background: #edf3fc;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.bot-welcome__label {
+  display: block;
+  margin-bottom: 8px;
+  color: #2855c5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.bot-welcome h3 {
+  margin: 0 0 8px;
+  color: #14243b;
+  font-size: 18px;
+}
+
+.bot-welcome p {
+  margin: 0;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.bot-guidance {
+  width: 100%;
+  padding: 12px 14px;
+  border-left: 3px solid #2855c5;
+  background: #f1f5f9;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.bot-guidance strong {
+  font-size: 13px;
+  color: #1e3a5f;
+}
+
+.bot-guidance p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.chat-message--bot {
+  border-left: 3px solid #2855c5;
+}

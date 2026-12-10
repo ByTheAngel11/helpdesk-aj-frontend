@@ -10,6 +10,7 @@ import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
 import { destinationFor, priorities, statuses } from '../utils/roles.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
 import { socket, connectSocket, disconnectSocket } from '../socket/socket-client.js';
+import { createBotWelcome, createBotGuidance } from '../components/bot-guidance.js';
 
 const states = { BOT: 'Atención automatizada', WAITING_AGENT: 'Esperando agente', HUMAN: 'Atención humana', FINISHED: 'Finalizada' };
 const senders = { CUSTOMER: 'Tú', AGENT: 'Agente de soporte', BOT: 'Asistente de soporte', SYSTEM: 'Sistema' };
@@ -300,7 +301,10 @@ class GuestChat {
   }
 
   async showFlows() {
-    this.controls.replaceChildren(text('Selecciona el motivo de tu consulta.'));
+    this.controls.replaceChildren(
+      createBotWelcome(),
+      text('Selecciona el motivo de tu consulta.')
+    );
     const { flows } = await guestApi.getGuestFlows();
     if (!flows.length) this.controls.append(empty('No hay flujos disponibles.'));
     const actions = row();
@@ -338,6 +342,13 @@ class GuestChat {
       this.conversation.attentionState = 'FINISHED';
       this.chatState.textContent = 'Atención finalizada. Puedes iniciar una nueva conversación.';
       if (this.verified) await this.loadPrivate();
+      this.controls.append(
+        this.makeAction(
+          'Iniciar otra consulta',
+          () => this.createConversation()
+        )
+      );
+      
       return;
     }
     const node = this.botState?.node;
@@ -351,10 +362,18 @@ class GuestChat {
       actions.append(this.makeAction('Hablar con un agente', () => this.respond({ requestAgent: true }, 'Solicitar atención humana'), true));
     }
     const form = el('form', { className: 'support-actions' });
-    const response = input('response', { required: '', maxlength: 1000, placeholder: 'Escribe tu respuesta' });
+    const response = input('response', {
+      required: '',
+      maxlength: 1000,
+      placeholder: 'Escribe una pregunta o respuesta...'
+    });
     form.append(field('Respuesta', response), submitButton('Enviar'));
     this.bind(form, () => this.respond({ text: response.value.trim() }, response.value.trim()));
-    this.controls.append(actions, form);
+    this.controls.append(
+      actions,
+      createBotGuidance(node, this.botState.offerAgent),
+      form
+    );
     if (!this.verified) this.controls.append(text('Para consultar información privada, verifica tu correo en Identificación.'));
   }
 
