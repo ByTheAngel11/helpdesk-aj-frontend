@@ -11,7 +11,7 @@
 <div class="grid-2"><section class="card"><div class="card-head"><div><h2>Mis solicitudes</h2><p>Historial de tickets registrados</p></div></div><div id="tickets-message" class="notice" role="alert" hidden></div><div id="ticket-list"><p class="small-muted">Cargando tickets…</p></div></section>
 <section class="card"><div class="card-head"><div><h2>Crear un ticket</h2><p>Describe brevemente tu solicitud de soporte</p></div></div>
 <form id="ticket-form"><div class="field"><label for="category">Categoría</label><select id="category" name="categoryId" required><option>Cargando categorías…</option></select></div>
-<div id="order-field" class="field" hidden><label for="order-id">ID de pedido relacionado</label><input id="order-id" name="orderId" type="text" placeholder="UUID de un pedido propio"><small class="hint">Este campo requiere un pedido de tu cuenta. La consulta de pedidos se integrará más adelante.</small></div>
+<div id="order-field" class="field" hidden><label for="order-id">Pedido relacionado</label><select id="order-id" name="orderId"><option value="">Selecciona un pedido</option></select></div>
 <div class="field"><label for="title">Título</label><input id="title" name="title" maxlength="200" minlength="5" required placeholder="Resumen del problema"></div>
 <div class="field"><label for="description">Descripción</label><textarea id="description" name="description" minlength="10" maxlength="5000" required placeholder="Cuéntanos qué sucede…"></textarea></div>
 <div id="create-message" class="notice" role="alert" hidden></div><button class="button button--full" type="submit">Crear ticket</button></form></section></div>

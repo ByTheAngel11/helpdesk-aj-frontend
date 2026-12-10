@@ -78,3 +78,5 @@
     padding: .5rem .65rem;
   }
 }
+
+@media (max-width: 950px) { .sidebar { overflow-y: auto; } .side-nav { margin-top: 1.5rem; } }

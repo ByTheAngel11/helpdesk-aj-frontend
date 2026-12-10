@@ -15,11 +15,13 @@ import {
 } from '../api/conversations.api.js';
 
 import { getCategories } from '../api/tickets.api.js';
+import { getOrders } from '../api/orders.api.js';
 import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
 import { socket } from '../socket/socket-client.js';
+import { messageAttachments } from '../components/attachments.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -88,6 +90,12 @@ class CustomerChat {
     socket.on('conversations:changed', () => {
       this.requestConversationRefresh();
     });
+
+    const refresh = el('button', { className: 'button button--ghost button--small', text: 'Actualizar mensajes', attrs: { type: 'button' } });
+    refresh.addEventListener('click', () => {
+      if (this.conversation) void this.execute(() => this.loadMessages());
+    });
+    this.messages.before(refresh);
 
     socket.on('connect', () => {
       this.requestConversationRefresh();
@@ -307,6 +315,10 @@ class CustomerChat {
       })
     );
 
+    bubble.append(messageAttachments(message, false, message.senderType === 'CUSTOMER' && this.conversation?.attentionState === 'HUMAN', attachment => {
+      const updated = { ...message, attachments: [...(message.attachments || []), attachment] };
+      this.realtime.addMessages([updated]);
+    }));
     this.messages.append(bubble);
   }
 
@@ -531,6 +543,9 @@ if (!hasAgentOption) {
       this.categorySelect.value = defaultCategory.id;
     }
 
+    const { orders } = await getOrders();
+    this.orderInput.replaceChildren(el('option', { text: 'Selecciona un pedido', attrs: { value: '' } }));
+    for (const order of orders) this.orderInput.append(el('option', { text: order.code, attrs: { value: order.id } }));
     this.updateOrderField();
 
     this.status.textContent =

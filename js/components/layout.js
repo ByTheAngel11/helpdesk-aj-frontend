@@ -71,6 +71,19 @@ const MENU = {
   ]
 };
 
+const areaByRole = { CUSTOMER: 'cliente', AGENT: 'agente', ADMIN: 'administrador' };
+for (const [role, area] of Object.entries(areaByRole)) {
+  MENU[role].push(
+    { title: 'Base de conocimientos', href: `/pages/${area}/conocimiento.html`, icon: '▤' },
+    { title: 'Buscar soluciones', href: `/pages/${area}/buscar.html`, icon: '⌕' }
+  );
+}
+MENU.CUSTOMER.push({ title: 'Tienda y pedidos', href: '/pages/tienda/index.html', icon: '◇' });
+MENU.ADMIN.push(
+  { title: 'Flujos del bot', href: '/pages/administrador/bots.html', icon: '◉' },
+  { title: 'SLA', href: '/pages/administrador/sla.html', icon: '◷' }
+);
+
 function renderSidebar(sidebar, user, activeLabel) {
   const brand = el(
     'a',

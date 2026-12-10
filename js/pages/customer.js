@@ -1,3 +1,4 @@
+import { getOrders } from '../api/orders.api.js';
 import { getTickets, getCategories, createTicket } from '../api/tickets.api.js';
 import { renderLayout } from '../components/layout.js';
 import { renderTicketRows } from '../components/tickets.js';
@@ -40,6 +41,18 @@ if (user) {
       }
     } catch (error) { showMessage(document.querySelector('#create-message'), error.message, true); }
   }
+  async function loadOrders() {
+    try {
+      const { orders } = await getOrders();
+      const select = document.querySelector('#order-id');
+      select.replaceChildren(el('option', { text: 'Selecciona un pedido', attrs: { value: '' } }));
+      for (const order of orders || []) {
+        select.append(el('option', { text: order.code, attrs: { value: order.id } }));
+      }
+    } catch (error) {
+      showMessage(document.querySelector('#create-message'), error.message, true);
+    }
+  }
   categorySelect.addEventListener('change', () => {
     const selected = categories.find((cat) => cat.id === categorySelect.value);
     document.querySelector('#order-field').hidden = !selected?.requiresOrder;
@@ -58,7 +71,7 @@ if (user) {
     };
     if (selected.requiresOrder) {
       const orderId = form.elements.orderId.value.trim();
-      if (!orderId) { showMessage(message, 'Esta categoría requiere el ID de un pedido propio.', true); return; }
+      if (!orderId) { showMessage(message, 'Selecciona un pedido de tu cuenta.', true); return; }
       input.orderId = orderId;
     }
     setBusy(button, true, 'Creando ticket…');
@@ -90,5 +103,5 @@ if (user) {
   socket.on('connect', () => {
     void loadTickets();
   });
-  await Promise.all([loadCategories(), loadTickets()]);
+  await Promise.all([loadCategories(), loadTickets(), loadOrders()]);
 }

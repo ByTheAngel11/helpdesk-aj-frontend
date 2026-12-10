@@ -3,6 +3,8 @@ import { requireSession } from '../utils/session.js';
 import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
 import { priorities, statuses } from '../utils/roles.js';
+import { attachmentForm, renderAttachments } from '../components/attachments.js';
+import { ticketCycles } from '../components/sla-cycles.js';
 import {
   renderTicketHistory
 } from '../components/ticket-history.js';
@@ -38,6 +40,8 @@ if (user) {
         content.append(el('div', { className: 'resolution-box' },
           el('strong', { text: 'Solución registrada' }), el('p', { text: ticket.resolutionText })));
       }
+      content.append(el('h3', { text: 'Archivos adjuntos' }), renderAttachments(ticket.attachments),
+        ...(ticket.status !== 'RESOLVED' ? [attachmentForm('ticketId', ticket.id, false, load)] : []), ticketCycles(ticket.id));
       const canReopen =
         ticket.status === 'RESOLVED' &&
         Boolean(ticket.resolvedAt) &&

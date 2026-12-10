@@ -24,6 +24,8 @@ import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage, setBusy } from '../utils/dom.js';
 import { priorities, statuses } from '../utils/roles.js';
 import { socket } from '../socket/socket-client.js';
+import { attachmentForm, renderAttachments } from '../components/attachments.js';
+import { ticketCycles } from '../components/sla-cycles.js';
 import { createTicketFilters } from '../components/ticket-filters.js';
 
 const MAX_ACTIVE_TICKETS = 5;
@@ -397,6 +399,10 @@ if (user) {
     }
 
     const isOwner = ticket.assignedAgentId === user.id;
+    detail.append(el('h3', { text: 'Archivos adjuntos' }), renderAttachments(ticket.attachments), ticketCycles(ticket.id));
+    if ((isAdmin || isOwner) && ticket.status !== 'RESOLVED') {
+      detail.append(attachmentForm('ticketId', ticket.id, false, () => refreshSelectedTicket(ticket.id)));
+    }
 
     startButton.disabled =
       !isOwner || ticket.status !== 'OPEN';
@@ -772,6 +778,7 @@ if (user) {
 
   socket.on('agents:changed', () => {
     void refreshStaffTickets();
+    if (!isAdmin && !availabilityButton.disabled) void loadAvailability();
   });
 
   socket.on('notifications:changed', () => {

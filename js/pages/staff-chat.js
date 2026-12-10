@@ -11,6 +11,7 @@ import { renderLayout } from '../components/layout.js';
 import { el, formatDate, showMessage } from '../utils/dom.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
 import { socket } from '../socket/socket-client.js';
+import { messageAttachments } from '../components/attachments.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -282,6 +283,10 @@ class StaffChat {
       })
     );
 
+    bubble.append(messageAttachments(message, false, isOwnMessage && this.canSendMessage(), attachment => {
+      const updated = { ...message, attachments: [...(message.attachments || []), attachment] };
+      this.realtime.addMessages([updated]);
+    }));
     this.messages.append(bubble);
   }
 
