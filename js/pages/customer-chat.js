@@ -22,6 +22,10 @@ import { el, formatDate, showMessage } from '../utils/dom.js';
 import { ChatRealtime } from '../socket/chat-realtime.js';
 import { socket } from '../socket/socket-client.js';
 import { messageAttachments } from '../components/attachments.js';
+import {
+  createBotWelcome,
+  createBotGuidance
+} from '../components/bot-guidance.js';
 
 const conversationStatuses = {
   BOT: 'Atención automatizada',
@@ -343,6 +347,7 @@ class CustomerChat {
         break;
 
       case 'HUMAN':
+        this.messageInput.placeholder = 'Escribe un mensaje...';
         this.title.textContent = 'Agente de soporte';
         this.messageInput.maxLength = 5000;
         this.messageForm.hidden = false;
@@ -392,6 +397,8 @@ class CustomerChat {
 
       return;
     }
+
+    this.options.append(createBotWelcome());
 
     for (const flow of flows) {
       this.addOption(flow.name, async () => {
@@ -471,7 +478,14 @@ if (!hasAgentOption) {
   });
 }
 
+    this.options.append(
+      createBotGuidance(node, this.botState.offerAgent)
+    );
+
     this.messageInput.maxLength = 1000;
+    this.messageInput.placeholder =
+      'Escribe una pregunta o selecciona una opción...';
+
     this.messageForm.hidden = false;
 
     if (this.botState.offerAgent) {
