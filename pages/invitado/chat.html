@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat de soporte para invitados — Helpdesk AJ</title>
+  <link rel="stylesheet" href="/css/global.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/pages/dashboard.css">
+  <link rel="stylesheet" href="/css/pages/support.css">
+  <link rel="stylesheet" href="/css/pages/home.css">
+  <link rel="stylesheet" href="/css/pages/chat.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Saltar al contenido</a>
+  <header class="public-nav support-public-nav"><a class="brand" href="/"><span class="brand__mark">AJ</span> Helpdesk AJ</a>
+    <nav class="support-actions" aria-label="Navegación"><a class="button button--ghost button--small" href="/pages/tienda/index.html">Tienda</a><a class="button button--ghost button--small" href="/pages/invitado/chat.html">Chat de soporte</a><a class="button button--small" href="/pages/auth/login.html">Iniciar sesión</a></nav>
+  </header>
+  <main id="main" class="page-content support-public">
+    <section class="page-heading"><div><span class="eyebrow">CENTRO DE SOPORTE</span><h1>Chat de soporte para invitados</h1></div></section>
+    <div id="page-notice" class="notice" role="status" hidden></div>
+    <div class="support-grid support-guest-grid">
+      <section class="card support-section" id="guest-identity"><h2>Identificación</h2><div id="guest-session-state">Comprobando sesión…</div><div id="guest-session-actions"></div></section>
+      <section class="card support-section"><h2>Conversaciones</h2><button class="button button--small" id="new-guest-conversation" type="button" disabled>Nueva conversación</button><div id="guest-conversations"></div></section>
+    </div>
+    <section class="card chat-panel support-guest-chat"><header class="chat-header"><div><h2 id="guest-chat-title">Asistente de soporte</h2><p id="guest-chat-state" class="small-muted">Inicia una conversación para continuar.</p></div></header>
+      <div id="guest-messages" class="chat-messages" role="log" aria-label="Conversación" aria-live="polite"></div>
+      <div id="guest-controls" class="support-controls"></div>
+      <div id="guest-ticket" class="support-controls"></div>
+    </section>
+    <div id="guest-private" hidden><section class="card support-section"><h2>Mis pedidos</h2><div id="guest-orders"></div></section><section class="card support-section"><h2>Mis tickets</h2><div id="guest-tickets"></div></section><section class="card support-section"><h2>Buscar soluciones</h2><div id="guest-search"></div></section></div>
+  </main>
+  <script type="module" src="/js/pages/guest-chat.js"></script>
+</body>
+</html>
