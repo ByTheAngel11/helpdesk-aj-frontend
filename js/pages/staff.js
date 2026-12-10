@@ -770,6 +770,10 @@ if (user) {
     void refreshStaffTickets();
   });
 
+  socket.on('agents:changed', () => {
+    void refreshStaffTickets();
+  });
+
   socket.on('notifications:changed', () => {
     void refreshStaffTickets();
   });
