@@ -294,6 +294,7 @@ class GuestChat {
             this.realtime.addMessages([updated]);
           }));
       }
+      article.querySelector('.chat-message__body').style.whiteSpace = 'pre-wrap';
       this.messages.append(article);
     }
     if (!messages.length) this.messages.append(empty('Todavía no hay mensajes.'));
@@ -320,6 +321,30 @@ class GuestChat {
       }, true));
     }
     this.controls.append(actions);
+    if (flows.length) {
+      const form = el('form', { className: 'support-actions' });
+      const response = input('response', {
+        required: '',
+        maxlength: 1000,
+        placeholder: 'Escribe el motivo de tu consulta...'
+      });
+      form.append(field('Consulta', response), submitButton('Enviar'));
+      this.bind(form, async () => {
+        const message = response.value.trim();
+        if (!message) return;
+        const flow = flows.find(item => item.name === 'Consulta de pedido') || flows[0];
+        if (!this.botState) {
+          const { state } = await guestApi.startGuestBot(this.conversation.id, flow.id);
+          this.botState = state;
+          if (!this.verified && state.node?.content) {
+            this.transcript.push({ senderType: 'BOT', body: state.node.content });
+            this.renderMessages(this.transcript);
+          }
+        }
+        await this.respond({ text: message }, message);
+      });
+      this.controls.append(form);
+    }
   }
 
   async respond(input, label) {
@@ -337,6 +362,20 @@ class GuestChat {
 
   async renderBotState() {
     this.controls.replaceChildren();
+    if (this.botState?.action === 'ESCALATED' && this.botState.ticketId) {
+      const state = this.botState;
+      this.conversation.ticketId = state.ticketId;
+      this.conversation.attentionState = state.attentionState || 'WAITING_AGENT';
+      this.botState = null;
+      if (this.verified) {
+        await this.selectConversation(this.conversation.id);
+        await this.loadPrivate();
+      } else {
+        await this.renderConversation();
+      }
+      if (state.message) showMessage(this.notice, state.message);
+      return;
+    }
     if (this.botState?.requiresEscalation) { await this.showEscalation(); return; }
     if (this.botState?.finished) {
       this.conversation.attentionState = 'FINISHED';
@@ -365,13 +404,17 @@ class GuestChat {
     const response = input('response', {
       required: '',
       maxlength: 1000,
-      placeholder: 'Escribe una pregunta o respuesta...'
+      placeholder: this.botState.awaitingOrderSelection
+        ? 'Escribe el código completo del pedido...'
+        : 'Escribe una pregunta o respuesta...'
     });
     form.append(field('Respuesta', response), submitButton('Enviar'));
     this.bind(form, () => this.respond({ text: response.value.trim() }, response.value.trim()));
     this.controls.append(
       actions,
-      createBotGuidance(node, this.botState.offerAgent),
+      this.botState.awaitingOrderSelection
+        ? text('Escribe el código del pedido mostrado en el chat. También puedes volver al menú o solicitar un agente.')
+        : createBotGuidance(node, this.botState.offerAgent),
       form
     );
     if (!this.verified) this.controls.append(text('Para consultar información privada, verifica tu correo en Identificación.'));

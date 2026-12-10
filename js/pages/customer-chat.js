@@ -323,6 +323,7 @@ class CustomerChat {
       const updated = { ...message, attachments: [...(message.attachments || []), attachment] };
       this.realtime.addMessages([updated]);
     }));
+    bubble.querySelector('.chat-message__body').style.whiteSpace = 'pre-wrap';
     this.messages.append(bubble);
   }
 
@@ -399,6 +400,9 @@ class CustomerChat {
     }
 
     this.options.append(createBotWelcome());
+    this.messageInput.maxLength = 1000;
+    this.messageInput.placeholder = 'Escribe el motivo de tu consulta...';
+    this.messageForm.hidden = false;
 
     for (const flow of flows) {
       this.addOption(flow.name, async () => {
@@ -433,6 +437,13 @@ class CustomerChat {
     this.hideControls();
 
     if (!this.botState) {
+      return;
+    }
+
+    if (this.botState.action === 'ESCALATED' && this.botState.ticketId) {
+      const message = this.botState.message;
+      await this.refreshConversation();
+      if (message) showMessage(this.notice, message);
       return;
     }
 
@@ -479,12 +490,18 @@ if (!hasAgentOption) {
 }
 
     this.options.append(
-      createBotGuidance(node, this.botState.offerAgent)
+      this.botState.awaitingOrderSelection
+        ? el('p', {
+            className: 'small-muted',
+            text: 'Escribe el código del pedido mostrado en el chat. También puedes volver al menú o solicitar un agente.'
+          })
+        : createBotGuidance(node, this.botState.offerAgent)
     );
 
     this.messageInput.maxLength = 1000;
-    this.messageInput.placeholder =
-      'Escribe una pregunta o selecciona una opción...';
+    this.messageInput.placeholder = this.botState.awaitingOrderSelection
+      ? 'Escribe el código completo del pedido...'
+      : 'Escribe una pregunta o selecciona una opción...';
 
     this.messageForm.hidden = false;
 
@@ -518,6 +535,13 @@ if (!hasAgentOption) {
   }
 
   if (this.conversation.attentionState === 'BOT') {
+    if (!this.botState) {
+      const { flows } = await getBotFlows();
+      const flow = flows.find(item => item.name === 'Consulta de pedido') || flows[0];
+      if (!flow) throw new Error('No hay flujos de atención disponibles.');
+      const { state } = await startBot(this.conversation.id, flow.id);
+      this.botState = state;
+    }
     await this.submitBotInput({ text });
   } else if (
     this.conversation.attentionState === 'HUMAN'
